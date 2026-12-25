@@ -1,0 +1,104 @@
+cs:
+  actions:
+    add_lease: "Přidat nájemní smlouvu"
+    add_rent_adjustment: "Přidat změnu nájemného"
+  nav:
+    leases: "Nájemní smlouvy"
+    bank_transactions: "Banka"
+  dashboard:
+    overdue_rent: "Nájemné po splatnosti"
+  finance:
+    arrears: "Nájemné po splatnosti"
+    source_contracts: "aktuálních smluv"
+    rent_note: "Příjem z nájemného se počítá z nájemních smluv (zahrnuje se ve splatnosti); zálohy na služby se za příjem nepovažují. Nájemné po splatnosti je uvedeno zvlášť."
+  rent:
+    current_rent: "Aktuální měsíční nájemné"
+    service_charges: "Služby / měsíc"
+    arrears: "Po splatnosti"
+    next_indexation: "Další indexace"
+    indexation_due: "Blíží se indexace nájemného (%{month}). Až budete znát míru inflace, přidejte novou výši nájemného jako změnu nájemného."
+    generated_hint: "Měsíční předpisy se počítají z této smlouvy (neúplné měsíce poměrně). Platby se párují z banky, nebo je lze zadat ručně."
+    charges: "Měsíční předpisy"
+    adjustments: "Změny nájemného"
+    applied_to: "Použito na"
+    unallocated: "Nepřiřazeno k žádnému předpisu"
+  enums:
+    lease:
+      indexation_type:
+        none: "Žádná"
+        fixed_percent: "Pevné procento ročně"
+        cpi: "Inflace (zadává se ručně každý rok)"
+    rent_adjustment:
+      reason:
+        indexation_fixed: "Pevná indexace"
+        indexation_cpi: "Indexace inflací"
+        agreement: "Dohoda"
+    rent_charge:
+      status:
+        unpaid: "Nezaplaceno"
+        partial: "Částečně zaplaceno"
+        overdue: "Po splatnosti"
+        paid: "Zaplaceno"
+    rent_payment:
+      source:
+        manual: "Zadáno ručně"
+        bank: "Banka"
+    bank_transaction:
+      status:
+        unmatched: "Nespárováno"
+        matched: "Spárováno"
+        ignored: "Ignorováno"
+  activerecord:
+    models:
+      lease: "Nájemní smlouva"
+      rent_adjustment: "Změna nájemného"
+      rent_charge: "Předpis nájemného"
+      rent_payment: "Platba nájemného"
+      bank_transaction: "Bankovní transakce"
+    attributes:
+      lease:
+        property_id: "Nemovitost"
+        unit_id: "Jednotka"
+        tenant_id: "Nájemce"
+        start_date: "Začátek"
+        end_date: "Konec (prázdné = na dobu neurčitou)"
+        monthly_rent: "Měsíční nájemné"
+        service_charges: "Služby měsíčně"
+        due_day: "Den splatnosti v měsíci (1-28)"
+        variable_symbol: "Variabilní symbol (pro párování plateb)"
+        tenant_account: "Účet nájemce (volitelné)"
+        deposit_amount: "Kauce"
+        deposit_received_on: "Kauce přijata dne"
+        notice_months: "Výpovědní doba (měsíce)"
+        indexation_type: "Indexace nájemného"
+        indexation_percent: "Roční navýšení (%)"
+        indexation_month: "Měsíc indexace (1-12)"
+        notes: "Poznámky"
+      rent_adjustment:
+        lease_id: "Smlouva"
+        effective_on: "Od měsíce"
+        monthly_rent: "Nové měsíční nájemné"
+        reason: "Důvod"
+        note: "Poznámka"
+      rent_charge:
+        period_on: "Měsíc"
+        due_on: "Splatnost"
+        rent_amount: "Nájemné"
+        service_amount: "Služby"
+        status: "Stav"
+      rent_payment:
+        rent_charge_id: "Předpis"
+        paid_on: "Zaplaceno dne"
+        amount: "Částka"
+        source: "Zdroj"
+        note: "Poznámka"
+      bank_transaction:
+        booked_on: "Datum"
+        amount: "Částka"
+        currency: "Měna"
+        counterparty_name: "Od"
+        counterparty_account: "Účet"
+        variable_symbol: "Variabilní symbol"
+        message: "Zpráva"
+        status: "Stav"
+        matched_lease_id: "Smlouva"

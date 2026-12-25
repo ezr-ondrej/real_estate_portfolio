@@ -1,0 +1,8 @@
+development:
+  adapter: async
+
+test:
+  adapter: test
+
+production:
+  adapter: async # Action Cable is not used; no Redis needed

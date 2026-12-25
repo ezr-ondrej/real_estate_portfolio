@@ -1,0 +1,42 @@
+en:
+  actions:
+    add_valuation: "Add value"
+  finance:
+    value_section: "Value and return to date"
+    no_value: "No value entered yet. Add what the property is worth today (your own estimate is fine) to see appreciation and the return to date."
+    value_stale: "The latest value is from %{date}, more than a year ago. Consider updating it."
+    current_value: "Current value"
+    appreciation: "Growth since purchase"
+    annual_appreciation: "Value growth per year"
+    roi_to_date: "ROI to date"
+    equity_now: "Your equity now (value minus loans)"
+    levered_roi_to_date: "Return on your own money to date"
+    unrealized_gain: "Value gain over invested (not realised until you sell)"
+    cumulative_noi: "Net operating income earned so far"
+    total_return_to_date: "Total return to date"
+    net_sale_proceeds: "Cash left if sold at this value (after selling costs and loans)"
+    value_note: "ROI to date = (net operating income so far + current value - invested) / invested. The value gain is on paper only. Selling costs come from the ROI assumptions."
+    portfolio_value: "Portfolio value"
+    portfolio_equity: "Equity (value minus loans)"
+    valued_of: "%{valued} of %{total} valued"
+    value_start: "The projected value starts from %{value}."
+    value_start_valuation: "your latest value"
+    value_start_invested: "the amount invested (add a value for a better projection)"
+  enums:
+    property_valuation:
+      source:
+        own_estimate: "Own estimate"
+        bank_appraisal: "Bank appraisal"
+        expert_appraisal: "Expert appraisal"
+        market_comparison: "Market comparison"
+        other: "Other"
+  activerecord:
+    models:
+      property_valuation: "Valuation"
+    attributes:
+      property_valuation:
+        property_id: "Property"
+        valued_on: "Valued on"
+        value: "Value"
+        source: "Source"
+        note: "Note"

@@ -1,0 +1,141 @@
+<% st = record %>
+<% lease = st.lease %>
+<% cur = st.currency %>
+<% writer = current_user.can_write? %>
+<% owners = lease.property.current_ownerships.map { |o| o.owner.name }.uniq.to_sentence %>
+
+<div class="page-head noprint">
+  <h1><%= t("settlements.statement") %></h1>
+  <div class="actions">
+    <%= link_to t("actions.back"), service_settlements_path, class: "btn" %>
+    <%= link_to t("actions.print"), "#", class: "btn", onclick: "window.print(); return false;" %>
+    <% if writer %>
+      <% if st.draft? %>
+        <%= button_to t("settlements.recalculate"), recalculate_service_settlement_path(st), class: "btn" %>
+        <%= link_to t("actions.edit"), edit_service_settlement_path(st), class: "btn" %>
+        <%= button_to t("settlements.issue"), issue_service_settlement_path(st), class: "btn primary",
+              form: { data: { turbo_confirm: t("settlements.confirm_issue") } } %>
+      <% elsif st.status == "issued" %>
+        <%= form_with url: settle_service_settlement_path(st), class: "upload" do |f| %>
+          <%= f.date_field :settled_on, value: Date.current %>
+          <%= f.submit t("settlements.mark_settled"), class: "btn primary" %>
+        <% end %>
+        <%= button_to t("settlements.reopen"), reopen_service_settlement_path(st), class: "btn" %>
+      <% else %>
+        <%= button_to t("settlements.reopen"), reopen_service_settlement_path(st), class: "btn" %>
+      <% end %>
+      <%= delete_button(st) %>
+    <% end %>
+  </div>
+</div>
+
+<% if st.draft? %>
+  <div class="flash alert noprint"><%= t("settlements.draft_note") %></div>
+<% end %>
+<% if st.estimated? %>
+  <div class="flash alert noprint"><%= t("settlements.estimated_note") %></div>
+<% end %>
+
+<article class="statement card">
+  <h2><%= t("settlements.title", from: l(st.period_start), to: l(st.period_end)) %></h2>
+  <dl class="details">
+    <dt><%= t("settlements.landlord") %></dt><dd><%= owners.presence || t("common.none") %></dd>
+    <dt><%= t("settlements.tenant") %></dt><dd><%= lease.tenant.name %><%= " · #{lease.tenant.address}" if lease.tenant.address.present? %></dd>
+    <dt><%= t("settlements.premises") %></dt><dd><%= lease.unit ? lease.unit.to_s : lease.property.name %><%= " · #{lease.property.address_line} #{lease.property.city}".rstrip if lease.property.address_line.present? %></dd>
+    <% if st.issued_on %><dt><%= t("settlements.issued_on") %></dt><dd><%= l(st.issued_on) %></dd><% end %>
+  </dl>
+
+  <table>
+    <thead>
+      <tr>
+        <th><%= t("settlements.service") %></th>
+        <th><%= t("settlements.real_cost") %></th>
+        <th><%= t("settlements.advances_charged") %></th>
+        <th><%= t("settlements.advances_paid") %></th>
+        <th><%= t("settlements.to_pay") %></th>
+        <th class="noprint"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% st.lines.sort_by(&:service_type).each do |line| %>
+        <tr>
+          <td><%= enum_label(ServiceSettlementLine, :service_type, line.service_type) %><%= " *" if line.estimated %><%= " · #{line.note}" if line.note.present? %></td>
+          <td><%= money(line.cost, cur) %></td>
+          <td><%= money(line.advances_charged, cur) %></td>
+          <td><%= money(line.advances_paid, cur) %></td>
+          <td class="<%= 'neg' if line.balance.positive? %>"><%= money(line.balance, cur) %></td>
+          <td class="noprint row-actions"><%= link_to t("actions.edit"), edit_service_settlement_line_path(line) if writer && st.draft? %></td>
+        </tr>
+      <% end %>
+      <tr>
+        <td><strong><%= t("settlements.total") %></strong></td>
+        <td><strong><%= money(st.total_cost, cur) %></strong></td>
+        <td><strong><%= money(st.total_charged, cur) %></strong></td>
+        <td><strong><%= money(st.total_paid, cur) %></strong></td>
+        <td><strong><%= money(st.balance, cur) %></strong></td>
+        <td class="noprint"></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="muted"><%= t("settlements.columns_note") %></p>
+
+  <h3 class="result <%= 'neg' if st.balance.positive? %>">
+    <% if st.balance.positive? %>
+      <%= t("settlements.tenant_owes", amount: money(st.balance, cur)) %>
+    <% elsif st.balance.negative? %>
+      <%= t("settlements.refund_due", amount: money(st.balance.abs, cur)) %>
+    <% else %>
+      <%= t("settlements.balanced") %>
+    <% end %>
+  </h3>
+  <% if st.status == "settled" && st.settled_on %>
+    <p><%= t("settlements.settled_on", date: l(st.settled_on)) %></p>
+  <% end %>
+
+  <% if st.months_covered >= 1 %>
+    <h3><%= t("settlements.recommended") %></h3>
+    <table>
+      <tbody>
+        <% st.lines.sort_by(&:service_type).each do |line| %>
+          <tr>
+            <td><%= enum_label(ServiceSettlementLine, :service_type, line.service_type) %></td>
+            <td><%= money(line.advances_charged / st.months_covered, cur) %> → <strong><%= money((line.cost / st.months_covered).round(-1), cur) %></strong></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p class="muted"><%= t("settlements.recommended_hint") %></p>
+  <% end %>
+
+  <h3><%= t("settlements.how_calculated") %></h3>
+  <% if st.details.blank? %>
+    <p class="muted"><%= t("common.none") %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= t("settlements.contract") %></th>
+          <th><%= t("settlements.allocation") %></th>
+          <th><%= t("settlements.contract_cost") %></th>
+          <th><%= t("settlements.your_share") %></th>
+          <th><%= t("settlements.bills_used") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% st.details.each do |d| %>
+          <tr>
+            <td><%= d["contract"] %></td>
+            <td><%= enum_label(UtilityContract, :allocation_method, d["method"]) %></td>
+            <td><%= money(d["total_cost"], cur) %></td>
+            <td><%= money(d["tenant_cost"], cur) %></td>
+            <td>
+              <%= safe_join(d["bills"].map { |b| "#{l(Date.parse(b['from']))} – #{l(Date.parse(b['to']))}: #{money(b['amount'], cur)}" }, tag.br) %>
+              <% if d["estimated_days"].to_i.positive? %><br><span class="muted"><%= t("settlements.estimated_days", days: d["estimated_days"]) %></span><% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+  <% if st.notes.present? %><p><%= st.notes %></p><% end %>
+</article>

@@ -1,0 +1,42 @@
+cs:
+  actions:
+    add_valuation: "Přidat hodnotu"
+  finance:
+    value_section: "Hodnota a výnos k dnešku"
+    no_value: "Zatím není zadána žádná hodnota. Zadejte, kolik nemovitost dnes stojí (stačí vlastní odhad), a uvidíte zhodnocení a výnos k dnešku."
+    value_stale: "Poslední hodnota je z %{date}, tedy starší než rok. Zvažte její aktualizaci."
+    current_value: "Současná hodnota"
+    appreciation: "Zhodnocení od koupě"
+    annual_appreciation: "Růst hodnoty ročně"
+    roi_to_date: "ROI k dnešku"
+    equity_now: "Váš vlastní kapitál (hodnota minus úvěry)"
+    levered_roi_to_date: "Výnos vašich vlastních prostředků k dnešku"
+    unrealized_gain: "Zhodnocení oproti investici (realizuje se až prodejem)"
+    cumulative_noi: "Dosud vydělaný čistý provozní příjem"
+    total_return_to_date: "Celkový výnos k dnešku"
+    net_sale_proceeds: "Hotovost po prodeji za tuto hodnotu (po nákladech prodeje a úvěrech)"
+    value_note: "ROI k dnešku = (dosavadní čistý provozní příjem + současná hodnota - investováno) / investováno. Zhodnocení je zatím jen na papíře. Náklady prodeje se berou z předpokladů ROI."
+    portfolio_value: "Hodnota portfolia"
+    portfolio_equity: "Vlastní kapitál (hodnota minus úvěry)"
+    valued_of: "oceněno %{valued} z %{total}"
+    value_start: "Předpokládaná hodnota vychází z: %{value}."
+    value_start_valuation: "vaší poslední hodnoty"
+    value_start_invested: "investované částky (zadejte hodnotu pro přesnější projekci)"
+  enums:
+    property_valuation:
+      source:
+        own_estimate: "Vlastní odhad"
+        bank_appraisal: "Odhad banky"
+        expert_appraisal: "Znalecký posudek"
+        market_comparison: "Srovnání s trhem"
+        other: "Jiné"
+  activerecord:
+    models:
+      property_valuation: "Ocenění"
+    attributes:
+      property_valuation:
+        property_id: "Nemovitost"
+        valued_on: "Ke dni"
+        value: "Hodnota"
+        source: "Zdroj"
+        note: "Poznámka"

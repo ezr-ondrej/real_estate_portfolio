@@ -1,0 +1,192 @@
+cs:
+  app:
+    name: "Portfolio"
+  common:
+    bool_true: "Ano"
+    bool_false: "Ne"
+    none: "—"
+    empty: "Zatím tu nic není."
+  actions:
+    new: "Nový"
+    edit: "Upravit"
+    delete: "Smazat"
+    save: "Uložit"
+    cancel: "Zrušit"
+    back: "Zpět"
+    upload: "Nahrát"
+    sign_in: "Přihlásit se"
+    sign_out: "Odhlásit se"
+    add_owner: "Přidat vlastníka"
+    add_unit: "Přidat jednotku"
+    confirm_delete: "Smazat tento záznam? Akci nelze vzít zpět."
+    new_record: "Nový záznam: %{model}"
+    edit_record: "Upravit: %{model}"
+  nav:
+    dashboard: "Přehled"
+    properties: "Nemovitosti"
+    units: "Jednotky"
+    owners: "Vlastníci"
+    ownerships: "Vlastnictví"
+    parties: "Kontakty"
+    documents: "Dokumenty"
+    rulesets: "Pravidla zemí"
+    users: "Uživatelé"
+    audit_logs: "Historie změn"
+  sessions:
+    email: "E-mail"
+    password: "Heslo"
+  flash:
+    created: "Vytvořeno."
+    updated: "Uloženo."
+    deleted: "Smazáno."
+    signed_in: "Přihlášeno."
+    signed_out: "Odhlášeno."
+    invalid_login: "Nesprávný e-mail nebo heslo."
+    too_many_attempts: "Příliš mnoho pokusů. Zkuste to za několik minut."
+    login_required: "Nejprve se přihlaste."
+    not_authorized: "Vaše role tuto akci nepovoluje."
+    cannot_delete_self: "Nemůžete smazat vlastního uživatele."
+    download_failed: "Soubor se nepodařilo načíst."
+    upload_failed: "Soubor se nepodařilo uložit. Zkontrolujte nastavení Google Drive a zkuste to znovu."
+  dashboard:
+    owners: "Aktuální vlastníci"
+    vacant: "Volné jednotky"
+    empty: "Zatím žádné nemovitosti. Začněte přidáním první nemovitosti."
+  documents:
+    hint: "Soubory jsou uloženy na Google Drive a otevírají se přes tuto aplikaci. Nové soubory nahrávejte na stránce nemovitosti, jednotky, kontaktu nebo vlastníka."
+  audit:
+    hint: "Posledních 200 změn."
+    when: "Kdy"
+    who: "Kdo"
+    action: "Akce"
+    record: "Záznam"
+    changes: "Změny"
+    actions:
+      create: "Vytvořeno"
+      update: "Změněno"
+      destroy: "Smazáno"
+  rulesets:
+    data: "Data pravidel"
+    hint: "Sazby DPH, limity kaucí a podobná pravidla pro tuto zemi. Před použitím je ověřte podle aktuálních předpisů. Zatím se upravují v db/seeds.rb nebo v konzoli."
+  enums:
+    property:
+      property_type:
+        apartment: "Byt"
+        house: "Dům"
+        land: "Pozemek"
+        commercial: "Komerční prostor"
+        other: "Jiné"
+    unit:
+      status:
+        vacant: "Volná"
+        occupied: "Obsazená"
+        under_renovation: "V rekonstrukci"
+        owner_occupied: "Užívá vlastník"
+    owner:
+      kind:
+        individual: "Fyzická osoba"
+        company: "Právnická osoba"
+    party:
+      kind:
+        person: "Osoba"
+        company: "Firma"
+      roles:
+        tenant: "Nájemce"
+        contractor: "Dodavatel"
+        manager: "Správce nemovitostí"
+        accountant: "Účetní"
+        lender: "Poskytovatel úvěru"
+        insurer: "Pojišťovna"
+        other: "Jiné"
+    document:
+      doc_type:
+        contract: "Smlouva"
+        permit: "Povolení"
+        plan: "Plán / výkres"
+        photo: "Fotografie"
+        invoice: "Faktura"
+        inspection: "Revizní zpráva"
+        insurance: "Pojištění"
+        other: "Jiné"
+    user:
+      role:
+        admin: "Administrátor"
+        manager: "Správce"
+        accountant: "Účetní"
+      locale:
+        en: "English"
+        cs: "Čeština"
+  activerecord:
+    models:
+      property: "Nemovitost"
+      unit: "Jednotka"
+      owner: "Vlastník"
+      ownership: "Vlastnictví"
+      party: "Kontakt"
+      document: "Dokument"
+      user: "Uživatel"
+      ruleset: "Pravidla země"
+    attributes:
+      property:
+        name: "Název"
+        property_type: "Typ"
+        address_line: "Adresa"
+        postal_code: "PSČ"
+        city: "Město"
+        country: "Země (kód ISO)"
+        currency: "Měna"
+        purchase_date: "Datum koupě"
+        purchase_price: "Kupní cena"
+        notes: "Poznámky"
+      unit:
+        property_id: "Nemovitost"
+        name: "Název"
+        status: "Stav"
+        area_m2: "Plocha (m²)"
+        rooms: "Počet pokojů"
+        notes: "Poznámky"
+      owner:
+        kind: "Druh"
+        name: "Název / jméno"
+        tax_id: "IČO / DIČ"
+        country: "Země (kód ISO)"
+        vat_recoverable: "DPH lze uplatnit"
+        notes: "Poznámky"
+      ownership:
+        owner_id: "Vlastník"
+        property_id: "Nemovitost"
+        share_percent: "Podíl (%)"
+        valid_from: "Vlastněno od"
+        valid_to: "Vlastněno do"
+      party:
+        kind: "Druh"
+        name: "Jméno / název"
+        roles: "Role"
+        email: "E-mail"
+        phone: "Telefon"
+        address: "Adresa"
+        tax_id: "IČO / DIČ"
+        notes: "Poznámky"
+      document:
+        title: "Název"
+        doc_type: "Typ"
+        file: "Soubor"
+        documentable: "Patří k"
+        uploaded_by: "Nahrál"
+        created_at: "Přidáno"
+      user:
+        name: "Jméno"
+        email: "E-mail"
+        role: "Role"
+        locale: "Jazyk"
+        password: "Heslo (nechte prázdné pro ponechání)"
+      ruleset:
+        country: "Země (kód ISO)"
+        name: "Název"
+        currency: "Měna"
+        default_locale: "Výchozí jazyk"
+    errors:
+      messages:
+        exceeds_total: "by v daném období překročilo celkové vlastnictví nemovitosti 100 %"
+        before_start: "nesmí být před datem začátku"
+        too_big: "je příliš velký (maximum 50 MB)"

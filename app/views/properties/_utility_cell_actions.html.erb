@@ -1,0 +1,10 @@
+<% if writer %>
+  <div class="cell-actions">
+    <%= link_to t("utilities.add_contract"), new_utility_contract_path(property_id: record.id, unit_id: unit&.id, service_type: service), class: "btn small" %>
+    <% { "tenant" => "tenant_handles", "not_applicable" => "mark_not_applicable" }.each do |handled_by, key| %>
+      <%= button_to t("utilities.#{key}"), utility_arrangements_path, class: "btn small",
+                    params: { "utility_arrangement[property_id]" => record.id, "utility_arrangement[unit_id]" => unit&.id,
+                              "utility_arrangement[service_type]" => service, "utility_arrangement[handled_by]" => handled_by } %>
+    <% end %>
+  </div>
+<% end %>

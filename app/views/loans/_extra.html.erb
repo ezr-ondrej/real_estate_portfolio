@@ -1,0 +1,79 @@
+<% cur = record.currency %>
+<% writer = current_user.can_write? %>
+<% schedule = record.schedule %>
+<% rows = schedule.rows %>
+<% terms_now = record.terms_on(Date.current) %>
+
+<div class="stats">
+  <div class="stat card"><strong><%= money(record.current_balance, cur) %></strong><span><%= t("loans.estimated_balance") %></span></div>
+  <div class="stat card"><strong><%= money(record.current_payment, cur) %></strong><span><%= t("loans.monthly_payment_now") %></span></div>
+  <div class="stat card"><strong><%= terms_now[:rate] %> %</strong><span><%= t("loans.rate_now") %></span></div>
+  <div class="stat card"><strong><%= record.remaining_months %></strong><span><%= t("loans.remaining_months") %></span></div>
+</div>
+<% if record.fixation_ending_soon? %>
+  <div class="flash alert"><%= t("loans.fixation_soon", date: l(record.fixation_until)) %></div>
+<% end %>
+<p class="muted"><%= t("loans.estimate_note") %></p>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("loans.terms") %></h2>
+    <%= link_to t("actions.add_loan_term"), new_loan_term_path(loan_id: record.id), class: "btn" if writer %>
+  </div>
+  <p class="muted"><%= t("loans.terms_hint") %></p>
+  <% terms = record.terms.order(:effective_on).to_a %>
+  <% if terms.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <tbody>
+        <% terms.each do |term| %>
+          <tr>
+            <td><%= l(term.effective_on, format: "%m/%Y") %></td>
+            <td><%= term.interest_rate %> %</td>
+            <td><%= money(term.monthly_payment, cur) %></td>
+            <td><%= term.note %></td>
+            <td class="row-actions">
+              <% if writer %>
+                <%= link_to t("actions.edit"), edit_loan_term_path(term) %>
+                <%= delete_button(term) %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<section class="card">
+  <h2><%= t("loans.by_year") %></h2>
+  <% if rows.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= t("finance.year") %></th>
+          <th><%= t("loans.payments") %></th>
+          <th><%= t("loans.interest") %></th>
+          <th><%= t("loans.principal") %></th>
+          <th><%= t("loans.balance_end") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.group_by { |row| row.month.year }.each do |year, year_rows| %>
+          <tr>
+            <td><%= year %></td>
+            <td><%= money(year_rows.sum(&:payment), cur) %></td>
+            <td><%= money(year_rows.sum(&:interest), cur) %></td>
+            <td><%= money(year_rows.sum(&:principal), cur) %></td>
+            <td><%= money(year_rows.last.balance, cur) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<%= render "documents/section", documentable: record %>

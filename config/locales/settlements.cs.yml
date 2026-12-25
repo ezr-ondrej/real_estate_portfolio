@@ -1,0 +1,156 @@
+cs:
+  actions:
+    add_lease_advance: "Přidat zálohu"
+    add_utility_share: "Přidat podíl jednotky"
+    add_consumption: "Přidat odečet"
+    prepare_settlement: "Připravit roční vyúčtování"
+    print: "Tisk"
+  nav:
+    service_settlements: "Vyúčtování nájemníkům"
+  lease_form:
+    parties: "Nemovitost a nájemník"
+    term: "Doba nájmu"
+    rent: "Nájemné a platba"
+    indexation: "Indexace nájemného"
+    deposit: "Kauce"
+    services: "Služby"
+    lump_sum: "Paušální služby / měsíc (použije se, pokud nejsou zadány zálohy)"
+    remove: "Smazat"
+    services_hint: "Zadejte, kolik nájemník měsíčně platí zálohou za jednotlivé služby. Řádek platí od uvedeného měsíce, dokud nepřijde novější řádek pro stejnou službu. Prázdné řádky nechte beze změny."
+    rows_hint: "Pro změnu zálohy od pozdějšího měsíce přidejte nový řádek pro stejnou službu s novým datem. Zaškrtnutím Smazat řádek odstraníte."
+    notes: "Poznámky"
+  settlements:
+    advances: "Zálohy na služby, které platí nájemník"
+    advances_hint: "Uveďte, kolik nájemník platí zálohou za jednotlivé služby (teplo, voda, ...) a od kterého měsíce. Měsíční platba za služby je jejich součet. Služby, které nájemník platí přímo dodavateli, se neuvádějí. Bez seznamu se použije jedna částka za služby ze smlouvy."
+    lump_sum: "Zálohy nejsou rozepsané: smlouva předepisuje %{amount} měsíčně za všechny služby dohromady."
+    allocation: "Jak se náklad dělí mezi nájemníky"
+    allocation_hint:
+      area: "Podle podlahové plochy jednotek. Vyplňte plochu každé jednotky."
+      persons: "Podle počtu osob bydlících v obsazených jednotkách (nastavuje se u smlouvy). Prázdné jednotky nenesou nic."
+      equal: "Stejná částka na každou jednotku."
+      fixed_percent: "Pevná procenta pro jednotky. Co procenta nepokrývají, zůstává vám."
+      meter: "Podle spotřeby na podružných měřidlech jednotek, zadané u každého vyúčtování. Bez odečtů se dělí stejným dílem."
+    allocation_single: "Smlouva patří jedné jednotce (nebo má nemovitost jedinou jednotku), takže celý náklad nese její nájemník."
+    consumption: "Odečty podružných měřidel"
+    consumption_hint: "Spotřeba každé jednotky za období vyúčtování ve stejné jednotce jako na vyúčtování. Dny, kdy je jednotka prázdná, se vám účtují podle dnů."
+    statement: "Vyúčtování služeb"
+    title: "Vyúčtování služeb %{from} – %{to}"
+    landlord: "Pronajímatel"
+    tenant: "Nájemce"
+    premises: "Předmět nájmu"
+    issued_on: "Vystaveno dne"
+    service: "Služba"
+    real_cost: "Skutečný náklad (podíl nájemce)"
+    advances_charged: "Předepsané zálohy"
+    advances_paid: "Zaplacené zálohy"
+    to_pay: "Skutečný náklad - zaplaceno"
+    total: "Celkem"
+    columns_note: "Skutečný náklad je podíl nájemce na vyúčtování dodavatelů za dny, kdy nájemce bydlel. Platby se započítávají nejdřív na nájemné, zbytek na zálohy. * = zahrnuje měsíce bez vyúčtování dodavatele, odhadnuté z měsíční zálohy."
+    tenant_owes: "Nájemce doplácí %{amount}."
+    refund_due: "Přeplatek k vrácení nájemci: %{amount}."
+    balanced: "Nic se nedoplácí ani nevrací."
+    settled_on: "Vypořádáno dne %{date}."
+    recommended: "Navrhované nové měsíční zálohy (podle skutečných nákladů loni)"
+    recommended_hint: "Současná záloha → navrhovaná záloha. Přidejte ji jako novou zálohu od měsíce, od kterého má platit."
+    how_calculated: "Jak bylo vyúčtování spočítáno"
+    contract: "Smlouva"
+    contract_cost: "Náklad smlouvy za období"
+    your_share: "Podíl nájemce"
+    bills_used: "Použitá vyúčtování dodavatelů"
+    estimated_days: "%{days} dní bez vyúčtování, odhadnuto"
+    draft_note: "Toto je koncept. Zkontrolujte čísla, případně upravte řádky a pak vyúčtování vystavte nájemci."
+    estimated_note: "Některé měsíce zatím nemají vyúčtování dodavatele a jsou odhadnuty z měsíční zálohy. Před vystavením zadejte vyúčtování a přepočítejte."
+    recalculate: "Přepočítat"
+    issue: "Vystavit nájemci"
+    confirm_issue: "Vystavit toto vyúčtování? Poté se započítá do vašich nákladů na služby."
+    mark_settled: "Označit jako vypořádané"
+    reopen: "Znovu otevřít jako koncept"
+    recalculated: "Přepočítáno podle vyúčtování a plateb."
+    issued: "Vyúčtování vystaveno."
+    settled: "Vyúčtování označeno jako vypořádané."
+    reopened: "Vyúčtování znovu otevřeno jako koncept."
+    not_draft: "Měnit lze jen koncept. Nejprve ho znovu otevřete."
+  enums:
+    utility_contract:
+      allocation_method:
+        area: "Podle podlahové plochy"
+        persons: "Podle počtu osob"
+        equal: "Stejným dílem na jednotku"
+        fixed_percent: "Pevná procenta"
+        meter: "Podle spotřeby na podružných měřidlech"
+    service_settlement:
+      status:
+        draft: "Koncept"
+        issued: "Vystaveno"
+        settled: "Vypořádáno"
+    service_settlement_line:
+      service_type:
+        all: "Služby (celkem)"
+        electricity: "Elektřina"
+        gas: "Plyn"
+        water_sewage: "Voda a kanalizace"
+        heating: "Teplo"
+        hot_water: "Teplá voda"
+        waste: "Odpad"
+        internet_tv: "Internet a TV"
+        building_fund: "Fond oprav"
+        building_services: "Služby spojené s bydlením"
+        other: "Jiné"
+    lease_advance:
+      service_type:
+        electricity: "Elektřina"
+        gas: "Plyn"
+        water_sewage: "Voda a kanalizace"
+        heating: "Teplo"
+        hot_water: "Teplá voda"
+        waste: "Odpad"
+        internet_tv: "Internet a TV"
+        building_fund: "Fond oprav"
+        building_services: "Služby spojené s bydlením"
+        other: "Jiné"
+  activerecord:
+    models:
+      lease_advance: "Záloha na službu"
+      utility_share: "Podíl jednotky"
+      utility_consumption: "Odečet podružného měřidla"
+      service_settlement: "Vyúčtování nájemci"
+      service_settlement_line: "Řádek vyúčtování"
+    attributes:
+      lease:
+        service_charges: "Služby měsíčně (paušál, pokud nejsou rozepsané)"
+        occupants: "Počet bydlících osob"
+      utility_contract:
+        allocation_method: "Dělení mezi nájemníky"
+      lease_advance:
+        lease_id: "Smlouva"
+        service_type: "Služba"
+        effective_on: "Od měsíce"
+        monthly_amount: "Měsíční záloha"
+        note: "Poznámka"
+      utility_share:
+        utility_contract_id: "Smlouva"
+        unit_id: "Jednotka"
+        share_percent: "Podíl (%)"
+      utility_consumption:
+        utility_bill_id: "Vyúčtování"
+        unit_id: "Jednotka"
+        quantity: "Spotřeba"
+      service_settlement:
+        lease_id: "Smlouva"
+        period_start: "Začátek období"
+        period_end: "Konec období"
+        status: "Stav"
+        balance: "Nájemce doplácí (záporné = vrátit)"
+        notes: "Poznámky"
+      service_settlement_line:
+        cost: "Skutečný náklad (podíl nájemce)"
+        advances_charged: "Předepsané zálohy"
+        advances_paid: "Zaplacené zálohy"
+        note: "Poznámka"
+        service_type: "Služba"
+    errors:
+      models:
+        utility_share:
+          attributes:
+            share_percent:
+              exceeds_total: "by podíly této smlouvy dohromady překročily 100 %"

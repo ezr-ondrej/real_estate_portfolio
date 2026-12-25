@@ -1,0 +1,17 @@
+en:
+  bank_import:
+    title: "Import bank statement"
+    hint: "In Air Bank internet banking, export your account movements as CSV and upload the file here. Incoming payments are matched to leases automatically; outgoing payments are ignored. Uploading the same period twice is safe."
+    file: "CSV file"
+    import: "Import"
+    no_file: "Choose a file first."
+    headers_found: "Columns found in the file"
+    missing_columns: "Could not find the column(s): %{columns}. The columns found in your file are listed below."
+    done: "Imported %{created} new payments (%{matched} matched to a lease, %{unmatched} unmatched). Skipped %{existing} already imported and %{outgoing} outgoing."
+    columns:
+      date: "date"
+      amount: "amount"
+    errors:
+      empty: "The file is empty."
+      too_big: "The file is too large (maximum 5 MB)."
+      unreadable: "The file could not be read as CSV."

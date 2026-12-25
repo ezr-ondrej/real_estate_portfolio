@@ -1,0 +1,166 @@
+<% cur = record.currency %>
+<% writer = current_user.can_write? %>
+<% next_idx = record.next_indexation_on %>
+
+<div class="stats">
+  <div class="stat card"><strong><%= money(record.rent_on(Date.current), cur) %></strong><span><%= t("rent.current_rent") %></span></div>
+  <div class="stat card"><strong><%= money(record.service_amount_on(Date.current), cur) %></strong><span><%= t("rent.service_charges") %></span></div>
+  <div class="stat card <%= 'over' if record.arrears.positive? %>"><strong><%= money(record.arrears, cur) %></strong><span><%= t("rent.arrears") %></span></div>
+  <div class="stat card"><strong><%= next_idx ? l(next_idx, format: "%m/%Y") : t("common.none") %></strong><span><%= t("rent.next_indexation") %></span></div>
+</div>
+<% if record.indexation_type == "cpi" && next_idx && next_idx <= Date.current.next_month(2) %>
+  <div class="flash alert"><%= t("rent.indexation_due", month: l(next_idx, format: "%m/%Y")) %></div>
+<% end %>
+<p class="muted"><%= t("rent.generated_hint") %></p>
+
+<section class="card">
+  <h2><%= t("rent.charges") %></h2>
+  <% charges = record.rent_charges.includes(:rent_payments).order(:period_on).to_a %>
+  <% if charges.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= RentCharge.human_attribute_name(:period_on) %></th>
+          <th><%= RentCharge.human_attribute_name(:due_on) %></th>
+          <th><%= RentCharge.human_attribute_name(:rent_amount) %></th>
+          <th><%= RentCharge.human_attribute_name(:service_amount) %></th>
+          <th><%= t("construction.paid") %></th>
+          <th><%= RentCharge.human_attribute_name(:status) %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% charges.reverse_each do |charge| %>
+          <tr class="<%= 'late-row' if charge.status == 'overdue' %>">
+            <td><%= link_to l(charge.period_on, format: "%m/%Y"), rent_charge_path(charge) %></td>
+            <td><%= l(charge.due_on) %></td>
+            <td><%= money(charge.rent_amount, cur) %></td>
+            <td><%= money(charge.service_amount, cur) %></td>
+            <td><%= money(charge.paid_total, cur) %></td>
+            <td><%= display_value(charge, :status) %></td>
+            <td class="row-actions">
+              <% if writer && charge.outstanding.positive? %>
+                <%= link_to t("pairing.pair_bank"), rent_charge_path(charge) %>
+                <%= link_to t("actions.add_payment"), new_rent_payment_path(rent_charge_id: charge.id) %>
+              <% end %>
+            </td>
+          </tr>
+          <% charge.rent_payments.sort_by(&:paid_on).each do |pay| %>
+            <tr class="sub">
+              <td colspan="4">↳ <%= l(pay.paid_on) %> · <%= display_value(pay, :source) %><%= " · #{pay.note}" if pay.note.present? %></td>
+              <td><%= money(pay.amount, cur) %></td>
+              <td></td>
+              <td class="row-actions">
+                <% if writer %>
+                  <%= delete_button(pay) %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("settlements.advances") %></h2>
+    <%= link_to t("actions.add_lease_advance"), new_lease_advance_path(lease_id: record.id), class: "btn" if writer %>
+  </div>
+  <p class="muted"><%= t("settlements.advances_hint") %></p>
+  <% advance_rows = record.advances.order(:service_type, :effective_on).to_a %>
+  <% if advance_rows.empty? %>
+    <p class="muted"><%= t("settlements.lump_sum", amount: money(record.service_charges, cur)) %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= LeaseAdvance.human_attribute_name(:service_type) %></th>
+          <th><%= LeaseAdvance.human_attribute_name(:effective_on) %></th>
+          <th><%= LeaseAdvance.human_attribute_name(:monthly_amount) %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% advance_rows.each do |adv| %>
+          <tr>
+            <td><%= display_value(adv, :service_type) %></td>
+            <td><%= l(adv.effective_on, format: "%m/%Y") %></td>
+            <td><%= money(adv.monthly_amount, cur) %></td>
+            <td class="row-actions">
+              <% if writer %>
+                <%= link_to t("actions.edit"), edit_lease_advance_path(adv) %>
+                <%= delete_button(adv) %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("nav.service_settlements") %></h2>
+    <%= link_to t("actions.prepare_settlement"), new_service_settlement_path(lease_id: record.id), class: "btn primary" if writer %>
+  </div>
+  <% settlements = record.settlements.order(period_end: :desc).to_a %>
+  <% if settlements.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <tbody>
+        <% settlements.each do |st| %>
+          <tr>
+            <td><%= link_to "#{l(st.period_start)} – #{l(st.period_end)}", st %></td>
+            <td><%= display_value(st, :status) %></td>
+            <td class="<%= 'neg' if st.balance.positive? %>"><%= money(st.balance, cur) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("rent.adjustments") %></h2>
+    <%= link_to t("actions.add_rent_adjustment"), new_rent_adjustment_path(lease_id: record.id), class: "btn" if writer %>
+  </div>
+  <% adjustments = record.rent_adjustments.order(:effective_on).to_a %>
+  <% if adjustments.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= RentAdjustment.human_attribute_name(:effective_on) %></th>
+          <th><%= RentAdjustment.human_attribute_name(:monthly_rent) %></th>
+          <th><%= RentAdjustment.human_attribute_name(:reason) %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% adjustments.each do |adj| %>
+          <tr>
+            <td><%= l(adj.effective_on, format: "%m/%Y") %></td>
+            <td><%= money(adj.monthly_rent, cur) %></td>
+            <td><%= display_value(adj, :reason) %><%= " · #{adj.note}" if adj.note.present? %></td>
+            <td class="row-actions">
+              <% if writer %>
+                <%= link_to t("actions.edit"), edit_rent_adjustment_path(adj) %>
+                <%= delete_button(adj) %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<%= render "documents/section", documentable: record %>

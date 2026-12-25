@@ -1,0 +1,47 @@
+<div class="page-head">
+  <h1><%= t("agent.title") %></h1>
+  <div class="actions"><%= link_to t("agent.new_token"), new_api_token_path, class: "btn primary" %></div>
+</div>
+<p class="muted"><%= t("agent.hint") %></p>
+
+<section class="card">
+  <h2><%= t("agent.connect") %></h2>
+  <p><%= t("agent.endpoint") %>: <code><%= mcp_url %></code></p>
+  <p class="muted"><%= t("agent.connect_hint") %></p>
+</section>
+
+<% if @tokens.empty? %>
+  <p class="muted"><%= t("common.empty") %></p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th><%= ApiToken.human_attribute_name(:name) %></th>
+        <th><%= ApiToken.human_attribute_name(:token_prefix) %></th>
+        <th><%= ApiToken.human_attribute_name(:role) %></th>
+        <th><%= t("utilities.status") %></th>
+        <th><%= ApiToken.human_attribute_name(:last_used_at) %></th>
+        <th><%= ApiToken.human_attribute_name(:expires_on) %></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @tokens.each do |token| %>
+        <tr class="<%= 'inactive' unless token.status == 'active' %>">
+          <td><%= token.name %></td>
+          <td class="mono"><%= token.token_prefix %>…</td>
+          <td><%= enum_label(ApiToken, :role, token.role) %></td>
+          <td><%= t("agent.status.#{token.status}") %></td>
+          <td><%= token.last_used_at ? l(token.last_used_at, format: :short) : t("common.none") %></td>
+          <td><%= token.expires_on ? l(token.expires_on) : t("common.none") %></td>
+          <td class="row-actions">
+            <% if token.status == "active" %>
+              <%= button_to t("agent.revoke"), api_token_path(token), method: :delete, class: "btn danger",
+                            form: { data: { turbo_confirm: t("agent.confirm_revoke") } } %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

@@ -1,0 +1,15 @@
+<section class="card">
+  <h2><%= t("nav.properties") %></h2>
+  <% if record.ownerships.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <ul>
+      <% record.ownerships.includes(:property).each do |o| %>
+        <li><%= link_to o.property.name, o.property %> — <%= display_value(o, :share_percent) %>%
+          (<%= display_value(o, :valid_from) %> – <%= display_value(o, :valid_to) %>)</li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
+
+<%= render "documents/section", documentable: record %>

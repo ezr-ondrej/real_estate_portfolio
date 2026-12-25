@@ -1,0 +1,111 @@
+<%# Utilities of a property, per unit: contract / handled by tenant / not applicable / MISSING. %>
+<% writer = current_user.can_write? %>
+<% coverage = UtilityCoverage.new(record) %>
+<% columns = coverage.columns %>
+<% multi = columns.size > 1 %>
+<% cur = record.currency %>
+
+<section class="card" id="utilities">
+  <div class="page-head">
+    <h2><%= t("nav.utilities") %></h2>
+    <div class="actions">
+      <%= link_to t("utilities.property_costs"), utilities_overview_path, class: "btn" %>
+      <%= link_to t("actions.add_utility_contract"), new_utility_contract_path(property_id: record.id), class: "btn primary" if writer %>
+    </div>
+  </div>
+
+  <% if coverage.complete? %>
+    <p class="cov-note ok"><%= t("utilities.all_covered") %></p>
+  <% else %>
+    <p class="cov-note missing"><%= t("utilities.missing_count", count: coverage.missing_count) %></p>
+  <% end %>
+  <p class="muted"><%= t("utilities.coverage_hint") %></p>
+
+  <table class="coverage">
+    <thead>
+      <tr>
+        <th></th>
+        <% if multi %><th><%= t("utilities.whole_property") %></th><% end %>
+        <% columns.each do |unit| %>
+          <th><%= unit ? unit.name : record.name %></th>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% [[:mandatory, coverage.mandatory], [:optional, coverage.optional]].each do |group, services| %>
+        <tr class="group"><th colspan="<%= columns.size + (multi ? 2 : 1) %>"><%= t("utilities.#{group}_services") %></th></tr>
+        <% services.each do |service| %>
+          <tr>
+            <th class="service"><%= enum_label(UtilityContract, :service_type, service) %></th>
+            <% (multi ? [:whole] + columns : columns).each do |unit| %>
+              <% whole = unit == :whole %>
+              <% unit = nil if whole %>
+              <% cell = coverage.cell(service, unit) %>
+              <% status = cell.status %>
+              <% status = :unset if whole && %i[missing optional].include?(status) %>
+              <td class="cov cov-<%= status %>">
+                <% if status == :contract %>
+                  <%= link_to cell.record.supplier&.name || cell.record.label, cell.record %>
+                  <small><%= money(cell.record.current_advance, cur) %> / <%= t("utilities.month_short") %></small>
+                  <% if cell.record.bill_missing? %><small class="neg"><%= t("utilities.bill_missing_one") %></small><% end %>
+                  <% if cell.inherited %><small class="muted"><%= t("utilities.via_property") %></small><% end %>
+                <% elsif %i[tenant not_applicable].include?(status) %>
+                  <strong><%= t("utilities.status_#{status}") %></strong>
+                  <% if cell.inherited %>
+                    <small class="muted"><%= t("utilities.via_property") %></small>
+                  <% elsif writer %>
+                    <%= button_to t("actions.delete"), utility_arrangement_path(cell.record), method: :delete, class: "link-btn",
+                                  form: { data: { turbo_confirm: t("actions.confirm_delete") } } %>
+                  <% end %>
+                <% elsif status == :unset %>
+                  <span class="muted">—</span>
+                  <%= render "properties/utility_cell_actions", record: record, unit: unit, service: service, writer: writer %>
+                <% else %>
+                  <% if status == :missing %>
+                    <strong class="neg"><%= t("utilities.missing") %></strong>
+                  <% else %>
+                    <span class="muted"><%= t("utilities.not_set") %></span>
+                  <% end %>
+                  <%= render "properties/utility_cell_actions", record: record, unit: unit, service: service, writer: writer %>
+                <% end %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      <% end %>
+    </tbody>
+  </table>
+
+  <h3><%= t("utilities.contracts_title") %></h3>
+  <% all_contracts = record.utility_contracts.includes(:supplier, :unit).order(:service_type, :start_date).to_a %>
+  <% if all_contracts.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= UtilityContract.human_attribute_name(:service_type) %></th>
+          <th><%= UtilityContract.human_attribute_name(:supplier_id) %></th>
+          <% if multi %><th><%= UtilityContract.human_attribute_name(:unit_id) %></th><% end %>
+          <th><%= UtilityContract.human_attribute_name(:monthly_advance) %></th>
+          <th><%= t("utilities.billed_until") %></th>
+          <th><%= UtilityContract.human_attribute_name(:rechargeable) %></th>
+          <th><%= UtilityContract.human_attribute_name(:end_date) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% all_contracts.each do |c| %>
+          <tr class="<%= 'inactive' unless c.active_on? %>">
+            <td><%= link_to c.label, c %></td>
+            <td><%= c.supplier&.name %></td>
+            <% if multi %><td><%= c.unit&.name || t("utilities.whole_property") %></td><% end %>
+            <td><%= money(c.current_advance, cur) %></td>
+            <td><%= c.billed_until ? l(c.billed_until) : t("common.none") %><%= " ⚠" if c.bill_missing? %></td>
+            <td><%= t(c.rechargeable ? "common.bool_true" : "common.bool_false") %></td>
+            <td><%= display_value(c, :end_date) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>

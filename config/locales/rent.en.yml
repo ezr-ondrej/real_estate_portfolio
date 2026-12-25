@@ -1,0 +1,104 @@
+en:
+  actions:
+    add_lease: "Add lease"
+    add_rent_adjustment: "Add rent change"
+  nav:
+    leases: "Leases"
+    bank_transactions: "Bank"
+  dashboard:
+    overdue_rent: "Overdue rent"
+  finance:
+    arrears: "Rent overdue"
+    source_contracts: "current leases"
+    rent_note: "Rent income is calculated from leases (counted when due); service-charge advances are not counted as income. Overdue rent is shown separately."
+  rent:
+    current_rent: "Current monthly rent"
+    service_charges: "Service charges / month"
+    arrears: "Overdue"
+    next_indexation: "Next indexation"
+    indexation_due: "Rent indexation is coming up in %{month}. Add the new rent as a rent change once you know the inflation figure."
+    generated_hint: "Monthly charges are calculated from this lease (partial months pro-rated). Payments are matched from the bank, or add one by hand."
+    charges: "Monthly charges"
+    adjustments: "Rent changes"
+    applied_to: "Applied to"
+    unallocated: "Not applied to any charge"
+  enums:
+    lease:
+      indexation_type:
+        none: "None"
+        fixed_percent: "Fixed percentage per year"
+        cpi: "Inflation (entered by hand each year)"
+    rent_adjustment:
+      reason:
+        indexation_fixed: "Fixed indexation"
+        indexation_cpi: "Inflation indexation"
+        agreement: "Agreement"
+    rent_charge:
+      status:
+        unpaid: "Unpaid"
+        partial: "Partly paid"
+        overdue: "Overdue"
+        paid: "Paid"
+    rent_payment:
+      source:
+        manual: "Entered by hand"
+        bank: "Bank"
+    bank_transaction:
+      status:
+        unmatched: "Unmatched"
+        matched: "Matched"
+        ignored: "Ignored"
+  activerecord:
+    models:
+      lease: "Lease"
+      rent_adjustment: "Rent change"
+      rent_charge: "Rent charge"
+      rent_payment: "Rent payment"
+      bank_transaction: "Bank transaction"
+    attributes:
+      lease:
+        property_id: "Property"
+        unit_id: "Unit"
+        tenant_id: "Tenant"
+        start_date: "Start"
+        end_date: "End (empty = indefinite)"
+        monthly_rent: "Monthly rent"
+        service_charges: "Service charges per month"
+        due_day: "Due day of month (1-28)"
+        variable_symbol: "Variable symbol (for bank matching)"
+        tenant_account: "Tenant's bank account (optional)"
+        deposit_amount: "Deposit"
+        deposit_received_on: "Deposit received on"
+        notice_months: "Notice period (months)"
+        indexation_type: "Rent indexation"
+        indexation_percent: "Yearly increase (%)"
+        indexation_month: "Indexation month (1-12)"
+        notes: "Notes"
+      rent_adjustment:
+        lease_id: "Lease"
+        effective_on: "From month"
+        monthly_rent: "New monthly rent"
+        reason: "Reason"
+        note: "Note"
+      rent_charge:
+        period_on: "Month"
+        due_on: "Due"
+        rent_amount: "Rent"
+        service_amount: "Service charges"
+        status: "Status"
+      rent_payment:
+        rent_charge_id: "Charge"
+        paid_on: "Paid on"
+        amount: "Amount"
+        source: "Source"
+        note: "Note"
+      bank_transaction:
+        booked_on: "Date"
+        amount: "Amount"
+        currency: "Currency"
+        counterparty_name: "From"
+        counterparty_account: "Account"
+        variable_symbol: "Variable symbol"
+        message: "Message"
+        status: "Status"
+        matched_lease_id: "Lease"

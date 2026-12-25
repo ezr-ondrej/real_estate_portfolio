@@ -1,0 +1,150 @@
+en:
+  actions:
+    add_budget_line: "Add budget line"
+    add_quote: "Add quote"
+    add_milestone: "Add milestone"
+    add_invoice: "Add invoice"
+    add_payment: "Add payment"
+    add_warranty: "Add warranty"
+  nav:
+    projects: "Projects"
+    invoices: "Invoices"
+    quotes: "Quotes"
+  construction:
+    planned: "Budget"
+    accepted_quotes: "Accepted quotes"
+    invoiced: "Invoiced"
+    paid: "Paid"
+    remaining: "Remaining"
+    outstanding: "Outstanding"
+    payable_now: "Payable now (excl. retention)"
+    unassigned: "Not assigned to a budget line"
+    budget_vs_actual: "Budget vs actual"
+    quote_comparison: "Quotes"
+    timeline: "Timeline"
+    warranties: "Warranties"
+    payments: "Payments"
+    late: "late"
+    expired: "expired"
+    vat: "VAT"
+    gross: "Amount incl. VAT"
+    net: "Amount excl. VAT"
+    vat_note: "All amounts include VAT, because VAT is not recoverable on personally owned properties."
+  enums:
+    project:
+      status:
+        planned: "Planned"
+        in_progress: "In progress"
+        on_hold: "On hold"
+        completed: "Completed"
+        cancelled: "Cancelled"
+    budget_line:
+      category:
+        design_permits: "Design and permits"
+        demolition: "Demolition"
+        structural: "Structural work"
+        electrical: "Electrical"
+        plumbing: "Plumbing"
+        heating_hvac: "Heating and ventilation"
+        windows_doors: "Windows and doors"
+        flooring: "Flooring"
+        painting: "Painting and plaster"
+        kitchen: "Kitchen"
+        bathroom: "Bathroom"
+        furnishing: "Furnishing"
+        contingency: "Contingency"
+        other: "Other"
+    quote:
+      status:
+        requested: "Requested"
+        received: "Received"
+        accepted: "Accepted"
+        rejected: "Rejected"
+    milestone:
+      status:
+        pending: "Pending"
+        in_progress: "In progress"
+        done: "Done"
+        delayed: "Delayed"
+    invoice:
+      payment_status:
+        unpaid: "Unpaid"
+        partial: "Partly paid"
+        overdue: "Overdue"
+        retention_held: "Paid, retention held"
+        paid: "Paid"
+    document:
+      doc_type:
+        quote: "Quote"
+  activerecord:
+    models:
+      project: "Project"
+      budget_line: "Budget line"
+      quote: "Quote"
+      milestone: "Milestone"
+      invoice: "Invoice"
+      payment: "Payment"
+      warranty: "Warranty"
+    attributes:
+      project:
+        property_id: "Property"
+        unit_id: "Unit (optional)"
+        name: "Name"
+        status: "Status"
+        scope: "Scope of work"
+        start_date: "Start"
+        target_end_date: "Target end"
+        actual_end_date: "Actual end"
+        notes: "Notes"
+      budget_line:
+        project_id: "Project"
+        category: "Category"
+        description: "Description"
+        planned_amount: "Budget (incl. VAT)"
+      quote:
+        project_id: "Project"
+        budget_line_id: "Budget line"
+        contractor_id: "Contractor"
+        description: "Description"
+        amount: "Amount (incl. VAT)"
+        vat_rate: "VAT rate (%)"
+        vat_amount: "VAT amount"
+        received_on: "Received on"
+        valid_until: "Valid until"
+        status: "Status"
+      milestone:
+        project_id: "Project"
+        name: "Name"
+        planned_start: "Planned start"
+        planned_end: "Planned end"
+        actual_end: "Actual end"
+        status: "Status"
+        depends_on_id: "Depends on"
+        notes: "Notes"
+      invoice:
+        project_id: "Project"
+        budget_line_id: "Budget line"
+        contractor_id: "Contractor"
+        invoice_number: "Invoice number"
+        issue_date: "Issued"
+        due_date: "Due"
+        amount: "Amount (incl. VAT)"
+        vat_rate: "VAT rate (%)"
+        vat_amount: "VAT amount"
+        retention_amount: "Retention (holdback)"
+        payment_status: "Status"
+        notes: "Notes"
+      payment:
+        invoice_id: "Invoice"
+        paid_on: "Paid on"
+        amount: "Amount"
+        note: "Note"
+      warranty:
+        project_id: "Project"
+        item: "Item"
+        contractor_id: "Contractor"
+        expires_on: "Expires on"
+        notes: "Notes"
+    errors:
+      messages:
+        exceeds_invoice: "makes total payments exceed the invoice amount"

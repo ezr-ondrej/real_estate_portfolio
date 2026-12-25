@@ -1,0 +1,23 @@
+# PostgreSQL. Development/test read an optional login from the environment (see .env.example).
+# Production uses one database; the password comes from APP_DATABASE_PASSWORD (see DEPLOY.md).
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  username: <%= ENV["DB_USERNAME"] %>
+  password: <%= ENV["DB_PASSWORD"] %>
+  host: <%= ENV["DB_HOST"] %>
+
+development:
+  <<: *default
+  database: estate_portfolio_development
+
+test:
+  <<: *default
+  database: estate_portfolio_test
+
+production:
+  <<: *default
+  database: estate_portfolio
+  username: estate_portfolio
+  password: <%= ENV["APP_DATABASE_PASSWORD"] %>

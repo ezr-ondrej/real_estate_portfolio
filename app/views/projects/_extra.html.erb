@@ -1,0 +1,224 @@
+<% cur = record.currency %>
+<% writer = current_user.can_write? %>
+
+<div class="stats">
+  <div class="stat card"><strong><%= money(record.planned_total, cur) %></strong><span><%= t("construction.planned") %></span></div>
+  <div class="stat card"><strong><%= money(record.invoiced_total, cur) %></strong><span><%= t("construction.invoiced") %></span></div>
+  <div class="stat card"><strong><%= money(record.paid_total, cur) %></strong><span><%= t("construction.paid") %></span></div>
+  <div class="stat card <%= 'over' if record.over_budget? %>"><strong><%= money(record.remaining_budget, cur) %></strong><span><%= t("construction.remaining") %></span></div>
+</div>
+<p class="muted"><%= t("construction.vat_note") %></p>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("construction.budget_vs_actual") %></h2>
+    <%= link_to t("actions.add_budget_line"), new_budget_line_path(project_id: record.id), class: "btn" if writer %>
+  </div>
+  <% rows = record.budget_rows %>
+  <% if rows.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= BudgetLine.human_attribute_name(:category) %></th>
+          <th><%= t("construction.planned") %></th>
+          <th><%= t("construction.accepted_quotes") %></th>
+          <th><%= t("construction.invoiced") %></th>
+          <th><%= t("construction.paid") %></th>
+          <th><%= t("construction.remaining") %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.each do |row| %>
+          <% remaining = row.planned - row.invoiced %>
+          <tr>
+            <td><%= row.label || t("construction.unassigned") %></td>
+            <td><%= money(row.planned, cur) %></td>
+            <td><%= money(row.quoted, cur) %></td>
+            <td><%= money(row.invoiced, cur) %></td>
+            <td><%= money(row.paid, cur) %></td>
+            <td class="<%= 'neg' if remaining.negative? && row.planned.positive? %>"><%= money(remaining, cur) %></td>
+            <td class="row-actions">
+              <% if writer && row.id %>
+                <%= link_to t("actions.edit"), edit_budget_line_path(row.id) %>
+                <%= delete_button(BudgetLine.find(row.id)) %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("construction.quote_comparison") %></h2>
+    <%= link_to t("actions.add_quote"), new_quote_path(project_id: record.id), class: "btn" if writer %>
+  </div>
+  <% quotes = record.quotes.includes(:contractor, :budget_line).order(:amount).to_a %>
+  <% if quotes.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <% quotes.group_by(&:budget_line).each do |line, group| %>
+      <h3><%= line ? line.label : t("construction.unassigned") %></h3>
+      <table>
+        <thead>
+          <tr>
+            <th><%= Quote.human_attribute_name(:contractor_id) %></th>
+            <th><%= Quote.human_attribute_name(:amount) %></th>
+            <th><%= Quote.human_attribute_name(:status) %></th>
+            <th><%= Quote.human_attribute_name(:valid_until) %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% cheapest = group.reject { |q| q.status == "rejected" }.map(&:amount).min %>
+          <% group.each do |q| %>
+            <tr class="<%= 'best' if q.amount == cheapest && q.status != 'rejected' && group.size > 1 %>">
+              <td><%= link_to q.contractor.name, q %></td>
+              <td><%= money(q.amount, cur) %></td>
+              <td><%= display_value(q, :status) %></td>
+              <td><%= display_value(q, :valid_until) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% end %>
+</section>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("construction.timeline") %></h2>
+    <%= link_to t("actions.add_milestone"), new_milestone_path(project_id: record.id), class: "btn" if writer %>
+  </div>
+  <% milestones = record.milestones.includes(:depends_on).order(:planned_start, :planned_end, :id).to_a %>
+  <% if milestones.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <% scheduled = milestones.select { |m| m.planned_start || m.planned_end } %>
+    <% if scheduled.any? %>
+      <% min = scheduled.map { |m| m.planned_start || m.planned_end }.min %>
+      <% max = scheduled.flat_map { |m| [m.planned_start, m.planned_end, m.actual_end] }.compact.max %>
+      <div class="gantt">
+        <% scheduled.each do |m| %>
+          <div class="gantt-row">
+            <span class="gantt-label"><%= m.name %></span>
+            <div class="gantt-track">
+              <div class="gantt-bar <%= m.status %> <%= 'late' if m.late? %>" style="<%= gantt_style(m, min, max) %>"></div>
+            </div>
+          </div>
+        <% end %>
+        <div class="gantt-axis"><span><%= l(min) %></span><span><%= l(max) %></span></div>
+      </div>
+    <% end %>
+
+    <table>
+      <thead>
+        <tr>
+          <th><%= Milestone.human_attribute_name(:name) %></th>
+          <th><%= Milestone.human_attribute_name(:planned_start) %></th>
+          <th><%= Milestone.human_attribute_name(:planned_end) %></th>
+          <th><%= Milestone.human_attribute_name(:actual_end) %></th>
+          <th><%= Milestone.human_attribute_name(:status) %></th>
+          <th><%= Milestone.human_attribute_name(:depends_on_id) %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% milestones.each do |m| %>
+          <tr class="<%= 'late-row' if m.late? %>">
+            <td><%= m.name %></td>
+            <td><%= display_value(m, :planned_start) %></td>
+            <td><%= display_value(m, :planned_end) %></td>
+            <td><%= display_value(m, :actual_end) %></td>
+            <td><%= display_value(m, :status) %><%= " · #{t('construction.late')}" if m.late? %></td>
+            <td><%= m.depends_on&.name || t("common.none") %></td>
+            <td class="row-actions">
+              <% if writer %>
+                <%= link_to t("actions.edit"), edit_milestone_path(m) %>
+                <%= delete_button(m) %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("nav.invoices") %></h2>
+    <%= link_to t("actions.add_invoice"), new_invoice_path(project_id: record.id), class: "btn" if writer %>
+  </div>
+  <% invoices = record.invoices.includes(:contractor, :payments).order(:due_date).to_a %>
+  <% if invoices.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= Invoice.human_attribute_name(:invoice_number) %></th>
+          <th><%= Invoice.human_attribute_name(:contractor_id) %></th>
+          <th><%= Invoice.human_attribute_name(:amount) %></th>
+          <th><%= t("construction.paid") %></th>
+          <th><%= Invoice.human_attribute_name(:due_date) %></th>
+          <th><%= Invoice.human_attribute_name(:payment_status) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% invoices.each do |inv| %>
+          <tr>
+            <td><%= link_to inv.invoice_number, inv %></td>
+            <td><%= inv.contractor.name %></td>
+            <td><%= money(inv.amount, cur) %></td>
+            <td><%= money(inv.paid_total, cur) %></td>
+            <td><%= display_value(inv, :due_date) %></td>
+            <td><%= display_value(inv, :payment_status) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("construction.warranties") %></h2>
+    <%= link_to t("actions.add_warranty"), new_warranty_path(project_id: record.id), class: "btn" if writer %>
+  </div>
+  <% if record.warranties.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= Warranty.human_attribute_name(:item) %></th>
+          <th><%= Warranty.human_attribute_name(:contractor_id) %></th>
+          <th><%= Warranty.human_attribute_name(:expires_on) %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% record.warranties.includes(:contractor).order(:expires_on).each do |w| %>
+          <tr class="<%= 'late-row' if w.expired? %>">
+            <td><%= w.item %></td>
+            <td><%= w.contractor&.name || t("common.none") %></td>
+            <td><%= display_value(w, :expires_on) %><%= " · #{t('construction.expired')}" if w.expired? %></td>
+            <td class="row-actions">
+              <% if writer %>
+                <%= link_to t("actions.edit"), edit_warranty_path(w) %>
+                <%= delete_button(w) %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<%= render "documents/section", documentable: record %>

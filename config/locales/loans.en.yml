@@ -1,0 +1,72 @@
+en:
+  actions:
+    add_loan: "Add mortgage / loan"
+    add_loan_term: "Add rate change"
+  nav:
+    loans: "Loans"
+  finance:
+    monthly_cashflow: "Monthly cashflow"
+    monthly_noi: "Monthly net operating income"
+    monthly_debt_service: "Monthly loan payments"
+    loan_balance: "Loan balance"
+    dscr: "Debt service coverage (NOI / payments)"
+    cash_on_cash: "Cash-on-cash return"
+    cashflow: "Cashflow"
+    ttm_noi_label: "Net operating income (12 months)"
+    ttm_debt_service: "Loan payments (12 months)"
+    ttm_interest: "of which interest (estimate)"
+    ttm_principal: "of which principal repaid (estimate)"
+    ttm_cashflow: "Cashflow (12 months)"
+    equity_invested: "Your own money invested (invested minus loans)"
+    cashflow_note: "Cashflow = net operating income - loan payments, before income tax and capital expenses. Based on the last 12 months; loan payments are calculated from the loan terms."
+    debt_service: "Loan payments"
+    cashflow_col: "Cashflow"
+    levered_roi: "Return on your own money over %{years} years"
+    levered_annualized_roi: "Annual return on your own money"
+  loans:
+    estimated_balance: "Estimated balance"
+    monthly_payment_now: "Monthly payment"
+    rate_now: "Interest rate"
+    remaining_months: "Payments left"
+    fixation_soon: "The rate fixation ends on %{date}. Add the new rate and payment as a rate change once the bank has offered them."
+    estimate_note: "Payments, interest and balance are calculated from the loan terms. Enter a balance from a bank statement on the loan to correct the estimate."
+    terms: "Rate and payment changes"
+    terms_hint: "Add a change when the rate or the monthly payment changes (for example after the fixation ends)."
+    by_year: "Payments by year"
+    payments: "Payments"
+    interest: "Interest"
+    principal: "Principal"
+    balance_end: "Balance at year end"
+  enums:
+    loan:
+      kind:
+        mortgage: "Mortgage"
+        other: "Other loan"
+  activerecord:
+    models:
+      loan: "Loan"
+      loan_term: "Rate change"
+    attributes:
+      loan:
+        property_id: "Property"
+        kind: "Type"
+        name: "Name"
+        lender_id: "Lender"
+        loan_number: "Loan number"
+        principal: "Amount borrowed"
+        start_date: "Drawn on"
+        end_date: "Final maturity"
+        interest_rate: "Interest rate (% per year)"
+        monthly_payment: "Monthly payment"
+        payment_day: "Payment day of month (1-28)"
+        fixation_until: "Rate fixed until"
+        balance_confirmed: "Confirmed balance (from statement)"
+        balance_confirmed_on: "Confirmed balance as of"
+        current_balance: "Estimated balance"
+        notes: "Notes"
+      loan_term:
+        loan_id: "Loan"
+        effective_on: "From month"
+        interest_rate: "New interest rate (%)"
+        monthly_payment: "New monthly payment"
+        note: "Note"

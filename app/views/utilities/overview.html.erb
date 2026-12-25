@@ -1,0 +1,97 @@
+<div class="page-head">
+  <h1><%= t("nav.utilities") %> · <%= @year %></h1>
+  <div class="actions">
+    <%= link_to "‹ #{@year - 1}", utilities_overview_path(year: @year - 1), class: "btn" %>
+    <%= link_to "#{@year + 1} ›", utilities_overview_path(year: @year + 1), class: "btn" if @year < Date.current.year %>
+    <%= link_to t("nav.utility_contracts"), utility_contracts_path, class: "btn" %>
+    <%= link_to t("nav.utility_bills"), utility_bills_path, class: "btn" %>
+    <%= link_to t("nav.service_settlements"), service_settlements_path, class: "btn" %>
+  </div>
+</div>
+<p class="muted"><%= t("utilities.hint") %> <%= t("utilities.manage_per_property") %></p>
+
+<section class="card">
+  <h2><%= t("utilities.coverage_title") %></h2>
+  <% if @coverages.all?(&:complete?) %>
+    <p class="cov-note ok"><%= t("utilities.all_covered_everywhere") %></p>
+  <% end %>
+  <table>
+    <thead>
+      <tr>
+        <th><%= Property.model_name.human %></th>
+        <th><%= t("utilities.status") %></th>
+        <th><%= t("utilities.missing_services") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @coverages.each do |coverage| %>
+        <% missing = coverage.missing %>
+        <tr>
+          <td><%= link_to coverage.property.name, property_path(coverage.property, anchor: "utilities") %></td>
+          <td class="<%= 'neg' if missing.any? %>"><%= missing.any? ? t("utilities.missing_count", count: missing.size) : t("utilities.complete") %></td>
+          <td>
+            <%= safe_join(missing.map { |c|
+                  label = enum_label(UtilityContract, :service_type, c.service)
+                  label += " (#{c.unit.name})" if c.unit && !coverage.single_column?
+                  content_tag(:span, label, class: "chip missing")
+                }, " ") %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<% if @missing_bills.any? %>
+  <div class="flash alert">
+    <strong><%= t("utilities.bills_missing") %></strong>
+    <%= safe_join(@missing_bills.map { |c| link_to(c.to_s, c) }, ", ") %>
+  </div>
+<% end %>
+
+<% if @overviews.empty? %>
+  <p class="muted"><%= t("utilities.empty") %></p>
+<% end %>
+
+<% @overviews.each do |overview| %>
+  <% cur = overview.property.currency %>
+  <section class="card">
+    <h2><%= link_to overview.property.name, overview.property %></h2>
+    <table>
+      <thead>
+        <tr>
+          <th><%= UtilityContract.model_name.human %></th>
+          <th><%= t("utilities.advances_paid") %></th>
+          <th><%= t("utilities.real_cost") %></th>
+          <th><%= t("utilities.difference") %></th>
+          <th><%= UtilityContract.human_attribute_name(:rechargeable) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% overview.rows.each do |row| %>
+          <tr>
+            <td><%= link_to row.contract.to_s, row.contract %></td>
+            <td><%= money(row.result.advances, cur) %></td>
+            <td><%= money(row.result.cost, cur) %><%= " *" if row.result.estimated? %></td>
+            <td class="<%= 'neg' if row.result.difference.negative? %>"><%= money(row.result.difference, cur) %></td>
+            <td><%= t(row.contract.rechargeable ? "common.bool_true" : "common.bool_false") %></td>
+          </tr>
+        <% end %>
+        <tr>
+          <td><strong><%= t("utilities.total") %></strong></td>
+          <td><strong><%= money(overview.total_advances, cur) %></strong></td>
+          <td><strong><%= money(overview.total_cost, cur) %></strong></td>
+          <td></td><td></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted"><%= t("utilities.estimate_note") if overview.estimated? %></p>
+    <dl class="details">
+      <dt><%= t("utilities.rechargeable_cost") %></dt><dd><%= money(overview.rechargeable_cost, cur) %></dd>
+      <dt><%= t("utilities.own_cost") %></dt><dd><%= money(overview.own_cost, cur) %></dd>
+      <dt><%= t("utilities.tenant_advances") %></dt><dd><%= money(overview.tenant_advances, cur) %></dd>
+      <dt><strong><%= t("utilities.net_owner_cost") %></strong></dt>
+      <dd class="<%= 'neg' if overview.net_owner_cost.positive? %>"><strong><%= money(overview.net_owner_cost, cur) %></strong></dd>
+    </dl>
+  </section>
+<% end %>

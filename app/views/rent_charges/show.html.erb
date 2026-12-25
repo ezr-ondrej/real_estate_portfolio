@@ -1,0 +1,83 @@
+<% charge = @charge %>
+<% cur = charge.currency %>
+<div class="page-head">
+  <h1><%= charge.to_s %></h1>
+  <%= link_to t("actions.back"), lease_path(charge.lease), class: "btn" %>
+</div>
+
+<dl class="details card">
+  <dt><%= RentCharge.human_attribute_name(:due_on) %></dt><dd><%= l(charge.due_on) %></dd>
+  <dt><%= RentCharge.human_attribute_name(:rent_amount) %></dt><dd><%= money(charge.rent_amount, cur) %></dd>
+  <dt><%= RentCharge.human_attribute_name(:service_amount) %></dt><dd><%= money(charge.service_amount, cur) %></dd>
+  <dt><%= t("construction.paid") %></dt><dd><%= money(charge.paid_total, cur) %></dd>
+  <dt><%= t("construction.outstanding") %></dt><dd><%= money(charge.outstanding, cur) %></dd>
+  <dt><%= RentCharge.human_attribute_name(:status) %></dt><dd><%= display_value(charge, :status) %></dd>
+</dl>
+
+<section class="card">
+  <h2><%= t("pairing.payments_for_charge") %></h2>
+  <% if charge.rent_payments.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <tbody>
+        <% charge.rent_payments.sort_by(&:paid_on).each do |pay| %>
+          <tr>
+            <td><%= l(pay.paid_on) %></td>
+            <td><%= display_value(pay, :source) %></td>
+            <td><%= money(pay.amount, cur) %></td>
+            <td>
+              <%= link_to t("pairing.open_transaction"), bank_transaction_path(pay.bank_transaction) if pay.bank_transaction && current_user.can_write? %>
+            </td>
+            <td class="row-actions"><%= delete_button(pay, label: t("pairing.unpair_one")) if current_user.can_write? %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<% if current_user.can_write? && charge.outstanding.positive? %>
+  <section class="card">
+    <div class="page-head">
+      <h2><%= t("pairing.pair_bank") %></h2>
+      <%= link_to t("actions.add_payment"), new_rent_payment_path(rent_charge_id: charge.id), class: "btn" %>
+    </div>
+    <p class="muted"><%= t("pairing.charge_hint") %></p>
+    <% if @candidate_groups.empty? %>
+      <p class="muted"><%= t("pairing.no_candidates") %></p>
+    <% else %>
+      <table>
+        <thead>
+          <tr>
+            <th><%= BankTransaction.human_attribute_name(:booked_on) %></th>
+            <th><%= BankTransaction.human_attribute_name(:counterparty_name) %></th>
+            <th><%= BankTransaction.human_attribute_name(:variable_symbol) %></th>
+            <th><%= t("rent.unallocated") %></th>
+            <th><%= t("pairing.apply_amount") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @candidate_groups.each do |group, transactions| %>
+            <tr class="group"><th colspan="5"><%= t("pairing.group_#{group}") %></th></tr>
+          <% transactions.each do |txn| %>
+            <tr>
+              <td><%= l(txn.booked_on) %></td>
+              <td><%= txn.counterparty_name || txn.counterparty_account || "—" %></td>
+              <td><%= txn.variable_symbol || "—" %></td>
+              <td><%= money(txn.unallocated, txn.currency) %></td>
+              <td>
+                <%= form_with url: pair_rent_charge_path(charge), class: "upload" do |f| %>
+                  <%= f.hidden_field :transaction_id, value: txn.id %>
+                  <%= f.number_field :amount, value: [txn.unallocated, charge.outstanding].min, step: "any", min: 0, style: "width:8rem" %>
+                  <%= f.submit I18n.t("pairing.pair"), class: "btn" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </section>
+<% end %>

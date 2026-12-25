@@ -1,0 +1,75 @@
+<div class="page-head">
+  <h1><%= t("nav.finance") %></h1>
+  <div class="actions">
+    <%= link_to t("nav.incomes"), incomes_path, class: "btn" %>
+    <%= link_to t("nav.expenses"), expenses_path, class: "btn" %>
+    <%= link_to t("nav.loans"), loans_path, class: "btn" %>
+    <% if current_user.can_write? %>
+      <%= link_to t("actions.add_income"), new_income_path, class: "btn primary" %>
+      <%= link_to t("actions.add_expense"), new_expense_path, class: "btn primary" %>
+    <% end %>
+  </div>
+</div>
+<p class="muted"><%= t("finance.hint") %></p>
+
+<% @totals.each do |totals| %>
+  <% cur = totals.currency %>
+  <div class="stats">
+    <div class="stat card <%= 'over' if totals.monthly_cashflow.negative? %>">
+      <strong><%= money(totals.monthly_cashflow, cur) %></strong>
+      <span><%= t("finance.monthly_cashflow") %><%= " (#{cur})" if @totals.size > 1 %></span>
+    </div>
+    <div class="stat card"><strong><%= money(totals.ttm_noi / 12, cur) %></strong><span><%= t("finance.monthly_noi") %></span></div>
+    <div class="stat card"><strong><%= money(totals.monthly_debt_service, cur) %></strong><span><%= t("finance.monthly_debt_service") %></span></div>
+    <div class="stat card"><strong><%= money(totals.loan_balance, cur) %></strong><span><%= t("finance.loan_balance") %></span></div>
+    <% if totals.valued_count.positive? %>
+      <div class="stat card">
+        <strong><%= money(totals.value, cur) %></strong>
+        <span><%= t("finance.portfolio_value") %><%= " (#{t('finance.valued_of', valued: totals.valued_count, total: totals.property_count)})" if totals.valued_count < totals.property_count %></span>
+      </div>
+      <div class="stat card"><strong><%= money(totals.equity_value, cur) %></strong><span><%= t("finance.portfolio_equity") %></span></div>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @calculators.empty? %>
+  <p class="muted"><%= t("dashboard.empty") %></p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th><%= Property.model_name.human %></th>
+        <th><%= t("finance.invested") %></th>
+        <th><%= t("finance.ttm_income") %></th>
+        <th><%= t("finance.ttm_expenses") %></th>
+        <th><%= t("finance.noi") %></th>
+        <th><%= t("finance.monthly_debt_service") %></th>
+        <th><%= t("finance.monthly_cashflow") %></th>
+        <th><%= t("finance.gross_yield") %></th>
+        <th><%= t("finance.net_yield") %></th>
+        <th><%= t("finance.current_value") %></th>
+        <th><%= t("finance.roi_to_date") %></th>
+        <th><%= t("finance.annualized_roi") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @calculators.each do |calc| %>
+        <% cur = calc.currency %>
+        <tr>
+          <td><%= link_to calc.property.name, property_finance_path(calc.property) %></td>
+          <td><%= money(calc.invested, cur) %></td>
+          <td><%= money(calc.ttm_income, cur) %></td>
+          <td><%= money(calc.ttm_operating_expenses, cur) %></td>
+          <td><%= money(calc.ttm_noi, cur) %></td>
+          <td><%= money(calc.monthly_debt_service, cur) %></td>
+          <td class="<%= 'neg' if calc.monthly_cashflow.negative? %>"><%= money(calc.monthly_cashflow, cur) %></td>
+          <td><%= pct(calc.gross_yield) %></td>
+          <td><%= pct(calc.net_yield) %></td>
+          <td><%= calc.current_value ? money(calc.current_value, cur) : t("common.none") %></td>
+          <td><%= pct(calc.roi_to_date) %></td>
+          <td><%= calc.projectable? ? pct(calc.annualized_roi) : t("common.none") %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

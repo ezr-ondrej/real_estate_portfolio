@@ -1,0 +1,16 @@
+cs:
+  nav:
+    drive: "Google Disk"
+  drive:
+    hint: "Soubory ve složce na Google Disku, kterou jste připojili. Otevřete složku a propojte soubor s nemovitostí, projektem, fakturou nebo jiným záznamem. Propojení soubor na Disku nepřesouvá, nemění ani nemaže."
+    root: "Kořen disku"
+    name: "Název"
+    modified: "Změněno"
+    linked_to: "Propojeno s"
+    link: "Propojit se záznamem"
+    choose_target: "Připojit k…"
+    linked: "Soubor propojen."
+    not_configured: "Google Disk není nastaven."
+    invalid_folder: "Tato složka není uvnitř připojené složky na Disku."
+    invalid_file: "Tento soubor nelze propojit."
+    error: "K Google Disku se nepodařilo připojit. Zkontrolujte nastavení a zkuste to znovu."

@@ -1,0 +1,113 @@
+<% cur = record.currency %>
+<% writer = current_user.can_write? %>
+<% since = record.billed_until ? record.billed_until + 1 : record.start_date %>
+<% unbilled = since <= Date.current ? UtilityCosts.new(record).between(since, Date.current) : nil %>
+
+<div class="stats">
+  <div class="stat card"><strong><%= money(record.current_advance, cur) %></strong><span><%= t("utilities.current_advance") %></span></div>
+  <div class="stat card"><strong><%= record.billed_until ? l(record.billed_until) : t("common.none") %></strong><span><%= t("utilities.billed_until") %></span></div>
+  <div class="stat card"><strong><%= unbilled ? money(unbilled.advances, cur) : money(0, cur) %></strong><span><%= t("utilities.advances_since_bill") %></span></div>
+  <div class="stat card"><strong><%= record.billing_month ? I18n.l(Date.new(2000, record.billing_month, 1), format: "%B") : t("common.none") %></strong><span><%= t("utilities.usual_bill_month") %></span></div>
+</div>
+<% if record.bill_missing? %>
+  <div class="flash alert"><%= t("utilities.bill_missing_one") %></div>
+<% end %>
+
+<% if record.rechargeable %>
+  <section class="card">
+    <div class="page-head">
+      <h2><%= t("settlements.allocation") %></h2>
+      <% if record.allocation_method == "fixed_percent" && writer %>
+        <%= link_to t("actions.add_utility_share"), new_utility_share_path(utility_contract_id: record.id), class: "btn" %>
+      <% end %>
+    </div>
+    <p><strong><%= enum_label(UtilityContract, :allocation_method, record.allocation_method) %></strong></p>
+    <p class="muted"><%= t("settlements.allocation_hint.#{record.allocation_method}") %></p>
+    <% if record.unit_id || record.property.units.size <= 1 %>
+      <p class="muted"><%= t("settlements.allocation_single") %></p>
+    <% end %>
+    <% if record.allocation_method == "fixed_percent" %>
+      <table>
+        <tbody>
+          <% record.shares.includes(:unit).each do |share| %>
+            <tr>
+              <td><%= share.unit.name %></td>
+              <td><%= share.share_percent %> %</td>
+              <td class="row-actions">
+                <% if writer %>
+                  <%= link_to t("actions.edit"), edit_utility_share_path(share) %>
+                  <%= delete_button(share) %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </section>
+<% end %>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("utilities.bills") %></h2>
+    <%= link_to t("actions.add_utility_bill"), new_utility_bill_path(utility_contract_id: record.id), class: "btn" if writer %>
+  </div>
+  <% bills = record.bills.order(:period_start).to_a %>
+  <% if bills.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= t("utilities.period") %></th>
+          <th><%= UtilityBill.human_attribute_name(:amount) %></th>
+          <th><%= UtilityBill.human_attribute_name(:advances_paid) %></th>
+          <th><%= t("utilities.balance") %></th>
+          <th><%= UtilityBill.human_attribute_name(:settled_on) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% bills.reverse_each do |bill| %>
+          <tr>
+            <td><%= link_to "#{l(bill.period_start)} – #{l(bill.period_end)}", bill %></td>
+            <td><%= money(bill.amount, cur) %></td>
+            <td><%= money(bill.advances_paid, cur) %></td>
+            <td class="<%= 'neg' if bill.balance.negative? %>"><%= money(bill.balance, cur) %></td>
+            <td><%= display_value(bill, :settled_on) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("utilities.advance_changes") %></h2>
+    <%= link_to t("actions.add_advance_change"), new_utility_advance_change_path(utility_contract_id: record.id), class: "btn" if writer %>
+  </div>
+  <% changes = record.advance_changes.order(:effective_on).to_a %>
+  <% if changes.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <tbody>
+        <% changes.each do |change| %>
+          <tr>
+            <td><%= l(change.effective_on, format: "%m/%Y") %></td>
+            <td><%= money(change.monthly_amount, cur) %></td>
+            <td><%= change.note %></td>
+            <td class="row-actions">
+              <% if writer %>
+                <%= link_to t("actions.edit"), edit_utility_advance_change_path(change) %>
+                <%= delete_button(change) %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<%= render "documents/section", documentable: record %>

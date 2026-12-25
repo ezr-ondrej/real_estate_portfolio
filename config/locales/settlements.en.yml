@@ -1,0 +1,156 @@
+en:
+  actions:
+    add_lease_advance: "Add advance"
+    add_utility_share: "Add unit share"
+    add_consumption: "Add reading"
+    prepare_settlement: "Prepare yearly settlement"
+    print: "Print"
+  nav:
+    service_settlements: "Tenant settlements"
+  lease_form:
+    parties: "Property and tenant"
+    term: "Term"
+    rent: "Rent and payment"
+    indexation: "Rent indexation"
+    deposit: "Deposit"
+    services: "Service charges"
+    lump_sum: "Lump-sum service charges / month (used when no advances are listed)"
+    remove: "Delete"
+    services_hint: "Enter what the tenant pays monthly towards each service. Rows are valid from the given month until a later row for the same service. Leave blank rows empty."
+    rows_hint: "To change an advance from a later month, add a new row for the same service with the new date. Tick Delete to remove a row."
+    notes: "Notes"
+  settlements:
+    advances: "Service advances the tenant pays"
+    advances_hint: "List what the tenant pays towards each service (heating, water, ...) and from which month. The monthly service charge is the sum. Services the tenant pays straight to the supplier are not listed. Without a list the single service charge amount of the lease is used."
+    lump_sum: "No itemised advances: the lease charges %{amount} per month for all services together."
+    allocation: "How the cost is divided between tenants"
+    allocation_hint:
+      area: "Divided by the floor area of the units. Fill in the area of every unit."
+      persons: "Divided by the number of persons living in each occupied unit (set on the lease). Vacant units bear nothing."
+      equal: "The same amount for every unit."
+      fixed_percent: "Fixed percentages per unit. Whatever the percentages do not cover stays with you."
+      meter: "Divided by each unit's sub-meter consumption, entered on every bill. Equal split when no readings are entered."
+    allocation_single: "This contract goes to one unit (or the property has a single unit), so the whole cost is charged to its tenant."
+    consumption: "Sub-meter readings"
+    consumption_hint: "Consumption of each unit for the bill period, in the same unit as the bill. Vacant periods are billed to you by days."
+    statement: "Utility settlement"
+    title: "Settlement of service charges %{from} – %{to}"
+    landlord: "Landlord"
+    tenant: "Tenant"
+    premises: "Premises"
+    issued_on: "Issued on"
+    service: "Service"
+    real_cost: "Real cost (tenant's share)"
+    advances_charged: "Advances charged"
+    advances_paid: "Advances paid"
+    to_pay: "Real cost - paid"
+    total: "Total"
+    columns_note: "Real cost is the tenant's share of the supplier bills for the days the tenant lived there. Payments count towards rent first, the rest as advances. * = includes months without a supplier bill, estimated from the monthly advance."
+    tenant_owes: "The tenant owes %{amount}."
+    refund_due: "Refund due to the tenant: %{amount}."
+    balanced: "Nothing to pay either way."
+    settled_on: "Settled on %{date}."
+    recommended: "Suggested new monthly advances (from last year's real cost)"
+    recommended_hint: "Current advance → suggested advance. Add it as a new advance from the month you want it to apply."
+    how_calculated: "How it was calculated"
+    contract: "Contract"
+    contract_cost: "Cost of the contract in the period"
+    your_share: "Tenant's share"
+    bills_used: "Supplier bills used"
+    estimated_days: "%{days} days without a bill, estimated"
+    draft_note: "This is a draft. Check the numbers, correct lines if needed and issue it to the tenant."
+    estimated_note: "Some months have no supplier bill yet and are estimated from the monthly advance. Enter the bills and recalculate before issuing."
+    recalculate: "Recalculate"
+    issue: "Issue to tenant"
+    confirm_issue: "Issue this settlement? It will then count towards your utility costs."
+    mark_settled: "Mark settled"
+    reopen: "Reopen as draft"
+    recalculated: "Recalculated from the bills and payments."
+    issued: "Settlement issued."
+    settled: "Settlement marked as settled."
+    reopened: "Settlement reopened as a draft."
+    not_draft: "Only a draft can be changed. Reopen it first."
+  enums:
+    utility_contract:
+      allocation_method:
+        area: "By floor area"
+        persons: "By number of persons"
+        equal: "Equally per unit"
+        fixed_percent: "Fixed percentages"
+        meter: "By sub-meter consumption"
+    service_settlement:
+      status:
+        draft: "Draft"
+        issued: "Issued"
+        settled: "Settled"
+    service_settlement_line:
+      service_type:
+        all: "Services (all)"
+        electricity: "Electricity"
+        gas: "Gas"
+        water_sewage: "Water and sewage"
+        heating: "Heating"
+        hot_water: "Hot water"
+        waste: "Waste"
+        internet_tv: "Internet and TV"
+        building_fund: "Building repair fund"
+        building_services: "Building services"
+        other: "Other"
+    lease_advance:
+      service_type:
+        electricity: "Electricity"
+        gas: "Gas"
+        water_sewage: "Water and sewage"
+        heating: "Heating"
+        hot_water: "Hot water"
+        waste: "Waste"
+        internet_tv: "Internet and TV"
+        building_fund: "Building repair fund"
+        building_services: "Building services"
+        other: "Other"
+  activerecord:
+    models:
+      lease_advance: "Service advance"
+      utility_share: "Unit share"
+      utility_consumption: "Sub-meter reading"
+      service_settlement: "Tenant settlement"
+      service_settlement_line: "Settlement line"
+    attributes:
+      lease:
+        service_charges: "Service charges per month (lump sum, if not itemised)"
+        occupants: "Persons living there"
+      utility_contract:
+        allocation_method: "Division between tenants"
+      lease_advance:
+        lease_id: "Lease"
+        service_type: "Service"
+        effective_on: "From month"
+        monthly_amount: "Monthly advance"
+        note: "Note"
+      utility_share:
+        utility_contract_id: "Contract"
+        unit_id: "Unit"
+        share_percent: "Share (%)"
+      utility_consumption:
+        utility_bill_id: "Bill"
+        unit_id: "Unit"
+        quantity: "Consumption"
+      service_settlement:
+        lease_id: "Lease"
+        period_start: "Period start"
+        period_end: "Period end"
+        status: "Status"
+        balance: "Tenant owes (negative = refund)"
+        notes: "Notes"
+      service_settlement_line:
+        cost: "Real cost (tenant's share)"
+        advances_charged: "Advances charged"
+        advances_paid: "Advances paid"
+        note: "Note"
+        service_type: "Service"
+    errors:
+      models:
+        utility_share:
+          attributes:
+            share_percent:
+              exceeds_total: "makes the shares of this contract add up to more than 100%"

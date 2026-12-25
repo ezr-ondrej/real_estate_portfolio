@@ -1,0 +1,20 @@
+# Secrets
+.env
+/config/*.key
+/config/credentials/*.key
+
+# Logs, temp files, uploads
+/log/*
+/tmp/*
+/storage/*
+!/log/.keep
+!/tmp/.keep
+!/storage/.keep
+/tmp/pids/*
+!/tmp/pids/.keep
+
+# Build output
+/public/assets
+/node_modules
+.byebug_history
+/vendor/bundle

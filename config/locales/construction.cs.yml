@@ -1,0 +1,150 @@
+cs:
+  actions:
+    add_budget_line: "Přidat položku rozpočtu"
+    add_quote: "Přidat nabídku"
+    add_milestone: "Přidat milník"
+    add_invoice: "Přidat fakturu"
+    add_payment: "Přidat platbu"
+    add_warranty: "Přidat záruku"
+  nav:
+    projects: "Projekty"
+    invoices: "Faktury"
+    quotes: "Nabídky"
+  construction:
+    planned: "Rozpočet"
+    accepted_quotes: "Přijaté nabídky"
+    invoiced: "Fakturováno"
+    paid: "Zaplaceno"
+    remaining: "Zbývá"
+    outstanding: "K úhradě celkem"
+    payable_now: "K úhradě nyní (bez zádrže)"
+    unassigned: "Nepřiřazeno k položce rozpočtu"
+    budget_vs_actual: "Rozpočet vs. skutečnost"
+    quote_comparison: "Nabídky"
+    timeline: "Harmonogram"
+    warranties: "Záruky"
+    payments: "Platby"
+    late: "zpoždění"
+    expired: "vypršelo"
+    vat: "DPH"
+    gross: "Částka s DPH"
+    net: "Částka bez DPH"
+    vat_note: "Všechny částky jsou včetně DPH, protože u nemovitostí ve vlastnictví fyzické osoby nelze DPH odpočítat."
+  enums:
+    project:
+      status:
+        planned: "Plánováno"
+        in_progress: "Probíhá"
+        on_hold: "Pozastaveno"
+        completed: "Dokončeno"
+        cancelled: "Zrušeno"
+    budget_line:
+      category:
+        design_permits: "Projekt a povolení"
+        demolition: "Bourací práce"
+        structural: "Stavební konstrukce"
+        electrical: "Elektroinstalace"
+        plumbing: "Voda a kanalizace"
+        heating_hvac: "Topení a větrání"
+        windows_doors: "Okna a dveře"
+        flooring: "Podlahy"
+        painting: "Omítky a malování"
+        kitchen: "Kuchyň"
+        bathroom: "Koupelna"
+        furnishing: "Vybavení"
+        contingency: "Rezerva"
+        other: "Jiné"
+    quote:
+      status:
+        requested: "Poptáno"
+        received: "Obdrženo"
+        accepted: "Přijato"
+        rejected: "Zamítnuto"
+    milestone:
+      status:
+        pending: "Čeká"
+        in_progress: "Probíhá"
+        done: "Hotovo"
+        delayed: "Zpožděno"
+    invoice:
+      payment_status:
+        unpaid: "Nezaplaceno"
+        partial: "Částečně zaplaceno"
+        overdue: "Po splatnosti"
+        retention_held: "Zaplaceno, zádrž drží"
+        paid: "Zaplaceno"
+    document:
+      doc_type:
+        quote: "Nabídka"
+  activerecord:
+    models:
+      project: "Projekt"
+      budget_line: "Položka rozpočtu"
+      quote: "Nabídka"
+      milestone: "Milník"
+      invoice: "Faktura"
+      payment: "Platba"
+      warranty: "Záruka"
+    attributes:
+      project:
+        property_id: "Nemovitost"
+        unit_id: "Jednotka (volitelné)"
+        name: "Název"
+        status: "Stav"
+        scope: "Rozsah prací"
+        start_date: "Zahájení"
+        target_end_date: "Plánované dokončení"
+        actual_end_date: "Skutečné dokončení"
+        notes: "Poznámky"
+      budget_line:
+        project_id: "Projekt"
+        category: "Kategorie"
+        description: "Popis"
+        planned_amount: "Rozpočet (s DPH)"
+      quote:
+        project_id: "Projekt"
+        budget_line_id: "Položka rozpočtu"
+        contractor_id: "Dodavatel"
+        description: "Popis"
+        amount: "Částka (s DPH)"
+        vat_rate: "Sazba DPH (%)"
+        vat_amount: "DPH"
+        received_on: "Obdrženo"
+        valid_until: "Platí do"
+        status: "Stav"
+      milestone:
+        project_id: "Projekt"
+        name: "Název"
+        planned_start: "Plánovaný začátek"
+        planned_end: "Plánovaný konec"
+        actual_end: "Skutečný konec"
+        status: "Stav"
+        depends_on_id: "Navazuje na"
+        notes: "Poznámky"
+      invoice:
+        project_id: "Projekt"
+        budget_line_id: "Položka rozpočtu"
+        contractor_id: "Dodavatel"
+        invoice_number: "Číslo faktury"
+        issue_date: "Vystaveno"
+        due_date: "Splatnost"
+        amount: "Částka (s DPH)"
+        vat_rate: "Sazba DPH (%)"
+        vat_amount: "DPH"
+        retention_amount: "Zádrž"
+        payment_status: "Stav"
+        notes: "Poznámky"
+      payment:
+        invoice_id: "Faktura"
+        paid_on: "Zaplaceno dne"
+        amount: "Částka"
+        note: "Poznámka"
+      warranty:
+        project_id: "Projekt"
+        item: "Předmět"
+        contractor_id: "Dodavatel"
+        expires_on: "Platí do"
+        notes: "Poznámky"
+    errors:
+      messages:
+        exceeds_invoice: "by celkové platby překročily částku faktury"

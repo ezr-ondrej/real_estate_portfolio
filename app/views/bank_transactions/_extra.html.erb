@@ -1,0 +1,89 @@
+<% cur = record.currency %>
+<% selected_lease = Lease.find_by(id: params[:lease_id]) || record.matched_lease %>
+
+<section class="card">
+  <h2><%= t("pairing.applied") %></h2>
+  <dl class="details">
+    <dt><%= t("pairing.applied_total") %></dt><dd><%= money(record.allocated_total, cur) %></dd>
+    <dt><%= t("rent.unallocated") %></dt><dd><%= money(record.unallocated, cur) %></dd>
+  </dl>
+  <% if record.rent_payments.empty? %>
+    <p class="muted"><%= t("pairing.nothing_applied") %></p>
+  <% else %>
+    <table>
+      <tbody>
+        <% record.rent_payments.includes(rent_charge: { lease: :tenant }).each do |pay| %>
+          <tr>
+            <td><%= link_to pay.rent_charge.to_s, rent_charge_path(pay.rent_charge) %></td>
+            <td><%= money(pay.amount, cur) %></td>
+            <td class="row-actions"><%= delete_button(pay, label: t("pairing.unpair_one")) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+  <div class="actions">
+    <% if record.rent_payments.any? || record.matched_lease %>
+      <%= button_to t("pairing.unpair_all"), unpair_bank_transaction_path(record), method: :delete, class: "btn danger",
+            form: { data: { turbo_confirm: t("pairing.confirm_unpair") } } %>
+    <% end %>
+    <% if record.status == "ignored" %>
+      <%= button_to t("pairing.restore"), restore_bank_transaction_path(record), class: "btn" %>
+    <% else %>
+      <%= button_to t("pairing.ignore"), ignore_bank_transaction_path(record), class: "btn" %>
+    <% end %>
+  </div>
+</section>
+
+<% if record.credit? && record.status != "ignored" %>
+  <section class="card">
+    <h2><%= t("pairing.pair_title") %></h2>
+    <p class="muted"><%= t("pairing.pair_hint") %></p>
+
+    <%= form_with url: bank_transaction_path(record), method: :get, class: "upload" do |f| %>
+      <%= f.select :lease_id, options_for_select(Lease.includes(:tenant, :property).order(start_date: :desc).map { |l| [l.to_s, l.id] }, selected_lease&.id),
+            { include_blank: t("pairing.choose_lease") }, required: true %>
+      <%= f.submit t("pairing.show_charges"), class: "btn" %>
+    <% end %>
+
+    <% if selected_lease %>
+      <% open_charges = selected_lease.rent_charges.includes(:rent_payments).order(:period_on).select { |c| c.outstanding.positive? } %>
+      <% suggestion = record.suggested_allocations(selected_lease) %>
+      <% if open_charges.empty? %>
+        <p class="muted"><%= t("pairing.no_open_charges") %></p>
+      <% else %>
+        <%= form_with url: pair_bank_transaction_path(record), method: :post do |f| %>
+          <%= f.hidden_field :lease_id, value: selected_lease.id %>
+          <table>
+            <thead>
+              <tr>
+                <th><%= RentCharge.human_attribute_name(:period_on) %></th>
+                <th><%= RentCharge.human_attribute_name(:due_on) %></th>
+                <th><%= t("construction.outstanding") %></th>
+                <th><%= t("pairing.apply_amount") %></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% open_charges.each do |charge| %>
+                <tr>
+                  <td><%= l(charge.period_on, format: "%m/%Y") %></td>
+                  <td><%= l(charge.due_on) %></td>
+                  <td><%= money(charge.outstanding, cur) %></td>
+                  <td><%= number_field_tag "amounts[#{charge.id}]", suggestion[charge], step: "any", min: 0, max: charge.outstanding, id: "amounts_#{charge.id}" %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+          <% if record.counterparty_account.present? && selected_lease.payer_accounts.none? { |a| PaymentMatcher.normalize_account(a) == PaymentMatcher.normalize_account(record.counterparty_account) } %>
+            <label class="check">
+              <%= check_box_tag :remember_account, "1", true %>
+              <%= t("pairing.remember_account", account: record.counterparty_account) %>
+            </label>
+          <% end %>
+          <p class="muted"><%= t("pairing.available", amount: money(record.unallocated, cur)) %></p>
+          <%= f.submit t("pairing.pair"), class: "btn primary" %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </section>
+<% end %>

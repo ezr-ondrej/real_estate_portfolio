@@ -1,0 +1,53 @@
+<% cur = record.currency %>
+<% writer = current_user.can_write? %>
+<section class="card">
+  <h2><%= t("construction.vat") %></h2>
+  <dl class="details">
+    <dt><%= t("construction.gross") %></dt><dd><%= money(record.amount, cur) %></dd>
+    <dt><%= Invoice.human_attribute_name(:vat_amount) %></dt><dd><%= record.vat_amount ? money(record.vat_amount, cur) : t("common.none") %></dd>
+    <dt><%= t("construction.net") %></dt><dd><%= money(record.net_amount, cur) %></dd>
+    <dt><%= Invoice.human_attribute_name(:payment_status) %></dt><dd><%= display_value(record, :payment_status) %></dd>
+    <dt><%= t("construction.paid") %></dt><dd><%= money(record.paid_total, cur) %></dd>
+    <dt><%= t("construction.outstanding") %></dt><dd><%= money(record.outstanding, cur) %></dd>
+    <dt><%= t("construction.payable_now") %></dt><dd><%= money(record.payable_now, cur) %></dd>
+  </dl>
+  <p><%= link_to record.project.name, record.project %></p>
+</section>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("construction.payments") %></h2>
+    <%= link_to t("actions.add_payment"), new_payment_path(invoice_id: record.id), class: "btn" if writer %>
+  </div>
+  <% if record.payments.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= Payment.human_attribute_name(:paid_on) %></th>
+          <th><%= Payment.human_attribute_name(:amount) %></th>
+          <th><%= Payment.human_attribute_name(:note) %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% record.payments.order(:paid_on).each do |pay| %>
+          <tr>
+            <td><%= display_value(pay, :paid_on) %></td>
+            <td><%= money(pay.amount, cur) %></td>
+            <td><%= display_value(pay, :note) %></td>
+            <td class="row-actions">
+              <% if writer %>
+                <%= link_to t("actions.edit"), edit_payment_path(pay) %>
+                <%= delete_button(pay) %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<%= render "documents/section", documentable: record %>

@@ -1,0 +1,13 @@
+<h1><%= t("agent.new_token") %></h1>
+<%= form_with model: @token, url: api_tokens_path, class: "card form" do |f| %>
+  <% if @token.errors.any? %>
+    <div class="flash alert"><ul><% @token.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %></ul></div>
+  <% end %>
+  <div class="field"><%= f.label :name, ApiToken.human_attribute_name(:name) %><%= f.text_field :name %><small class="muted"><%= t("agent.name_hint") %></small></div>
+  <div class="field"><%= f.label :role, ApiToken.human_attribute_name(:role) %><%= f.select :role, enum_options(ApiToken, :role) %><small class="muted"><%= t("agent.role_hint") %></small></div>
+  <div class="field"><%= f.label :expires_on, ApiToken.human_attribute_name(:expires_on) %><%= f.date_field :expires_on %></div>
+  <div class="actions">
+    <%= f.submit t("actions.save"), class: "btn primary" %>
+    <%= link_to t("actions.cancel"), api_tokens_path, class: "btn" %>
+  </div>
+<% end %>

@@ -1,0 +1,54 @@
+cs:
+  nav:
+    reminders: "Připomínky"
+    api_tokens: "AI asistenti"
+  dashboard:
+    reminders: "Připomínky k vyřízení"
+  reminders:
+    done: "Hotovo"
+  agent:
+    title: "AI asistenti"
+    hint: "Dejte AI asistentovi (například Claude) řízený přístup k portfoliu přes rozhraní MCP. Token jen pro čtení může vše prohlížet a počítat. Token s koncepty může navíc vytvářet připomínky, koncepty vyúčtování a plány projektů. Žádný z nich nemůže vyúčtování vystavit, uzavřít, upravovat ani mazat. Vše, co asistent vytvoří, je v auditním logu označeno."
+    connect: "Jak se připojit"
+    endpoint: "Adresa"
+    connect_hint: "Přidejte tuto adresu jako vzdálený MCP server ve svém AI klientovi a token posílejte v hlavičce Authorization: Bearer <token>. Aplikaci provozujte pouze přes HTTPS."
+    new_token: "Nový token asistenta"
+    token_created: "Token vytvořen"
+    copy_now: "Zkopírujte si token hned. Zobrazí se pouze jednou a nelze ho obnovit."
+    header_hint: "Posílejte ho v hlavičce"
+    back: "Zpět na seznam"
+    revoke: "Zrušit"
+    revoked: "Token byl zrušen."
+    confirm_revoke: "Zrušit tento token? Asistent okamžitě ztratí přístup."
+    name_hint: "Například jméno asistenta nebo počítače, na kterém běží."
+    role_hint: "Jen čtení: prohlížení a výpočty. Koncepty: navíc vytváření připomínek, konceptů vyúčtování a plánů projektů."
+    status:
+      active: "Aktivní"
+      revoked: "Zrušený"
+      expired: "Vypršel"
+  enums:
+    api_token:
+      role:
+        read: "Jen čtení"
+        draft: "Čtení a vytváření konceptů"
+    reminder:
+      status:
+        open: "Otevřená"
+        done: "Hotová"
+  activerecord:
+    models:
+      api_token: "Token asistenta"
+      reminder: "Připomínka"
+    attributes:
+      api_token:
+        name: "Název"
+        token_prefix: "Token"
+        role: "Přístup"
+        last_used_at: "Naposledy použit"
+        expires_on: "Platnost do (volitelné)"
+      reminder:
+        title: "Název"
+        body: "Podrobnosti"
+        due_on: "Termín"
+        status: "Stav"
+        property_id: "Nemovitost"

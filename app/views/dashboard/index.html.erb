@@ -1,0 +1,95 @@
+<h1><%= t("nav.dashboard") %></h1>
+
+<% @totals.each do |totals| %>
+  <% cur = totals.currency %>
+  <div class="stats">
+    <%= link_to finance_path, class: "stat card #{'over' if totals.monthly_cashflow.negative?}" do %>
+      <strong><%= money(totals.monthly_cashflow, cur) %></strong>
+      <span><%= t("finance.monthly_cashflow") %><%= " (#{cur})" if @totals.size > 1 %></span>
+    <% end %>
+    <div class="stat card"><strong><%= money(totals.monthly_debt_service, cur) %></strong><span><%= t("finance.monthly_debt_service") %></span></div>
+    <div class="stat card"><strong><%= money(totals.loan_balance, cur) %></strong><span><%= t("finance.loan_balance") %></span></div>
+    <% if totals.valued_count.positive? %>
+      <div class="stat card"><strong><%= money(totals.value, cur) %></strong><span><%= t("finance.portfolio_value") %></span></div>
+    <% end %>
+  </div>
+<% end %>
+
+<div class="stats">
+  <% @counts.each do |key, count| %>
+    <%= link_to polymorphic_path(key == :properties ? Property : key.to_s.classify.constantize), class: "stat card" do %>
+      <strong><%= count %></strong>
+      <span><%= t("nav.#{key}") %></span>
+    <% end %>
+  <% end %>
+</div>
+
+<% if @reminders.any? %>
+  <section class="card">
+    <div class="page-head">
+      <h2><%= t("dashboard.reminders") %></h2>
+      <%= link_to t("nav.reminders"), reminders_path, class: "btn" %>
+    </div>
+    <table>
+      <tbody>
+        <% @reminders.each do |reminder| %>
+          <tr>
+            <td class="<%= 'neg' if reminder.overdue? %>"><%= l(reminder.due_on) %></td>
+            <td><%= link_to reminder.title, reminder %></td>
+            <td><%= reminder.property&.name %></td>
+            <td class="row-actions">
+              <% if current_user.can_write? %>
+                <%= button_to t("reminders.done"), done_reminder_path(reminder), class: "btn small" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+<% end %>
+
+<% if @overdue.any? %>
+  <section class="card">
+    <h2><%= t("dashboard.overdue_rent") %></h2>
+    <table>
+      <thead><tr><th><%= t("nav.leases") %></th><th><%= RentCharge.human_attribute_name(:period_on) %></th><th><%= RentCharge.human_attribute_name(:due_on) %></th><th><%= t("construction.outstanding") %></th></tr></thead>
+      <tbody>
+        <% @overdue.each do |charge| %>
+          <tr>
+            <td><%= link_to charge.lease.to_s, charge.lease %></td>
+            <td><%= l(charge.period_on, format: "%m/%Y") %></td>
+            <td><%= l(charge.due_on) %></td>
+            <td class="neg"><%= money(charge.outstanding, charge.currency) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+<% end %>
+
+<h2><%= t("nav.properties") %></h2>
+<% if @properties.empty? %>
+  <p class="muted"><%= t("dashboard.empty") %></p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th><%= Property.human_attribute_name(:name) %></th>
+        <th><%= t("dashboard.owners") %></th>
+        <th><%= t("nav.units") %></th>
+        <th><%= t("dashboard.vacant") %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @properties.each do |property| %>
+        <tr>
+          <td><%= link_to property.name, property %></td>
+          <td><%= property.current_owners_label.presence || t("common.none") %></td>
+          <td><%= property.units.size %></td>
+          <td><%= property.units.count { |u| u.status == "vacant" } %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

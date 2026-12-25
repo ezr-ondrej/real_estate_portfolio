@@ -1,0 +1,50 @@
+<div class="page-head"><h1><%= t("nav.drive") %></h1></div>
+<p class="muted"><%= t("drive.hint") %></p>
+
+<p class="crumbs">
+  <%= link_to t("drive.root"), drive_path %>
+  <% @breadcrumb.each do |id, name| %> / <%= link_to name, drive_path(folder: id) %><% end %>
+</p>
+
+<% if @entries.empty? %>
+  <p class="muted"><%= t("common.empty") %></p>
+<% else %>
+  <table>
+    <thead>
+      <tr><th><%= t("drive.name") %></th><th><%= t("drive.modified") %></th><th><%= t("drive.linked_to") %></th><th></th></tr>
+    </thead>
+    <tbody>
+      <% @entries.each do |entry| %>
+        <tr>
+          <% if DriveStorage.folder?(entry.mime_type) %>
+            <td><%= link_to "▸ #{entry.name}", drive_path(folder: entry.id) %></td>
+            <td></td><td></td><td></td>
+          <% else %>
+            <td><%= entry.name %></td>
+            <td><%= entry.modified_time ? l(entry.modified_time.to_date) : t("common.none") %></td>
+            <td>
+              <% docs = @linked[entry.id] || [] %>
+              <% if docs.empty? %>
+                <span class="muted"><%= t("common.none") %></span>
+              <% else %>
+                <%= safe_join(docs.map { |d| link_to(d.documentable.to_s, d.home) }, ", ") %>
+              <% end %>
+            </td>
+            <td>
+              <details>
+                <summary><%= t("drive.link") %></summary>
+                <%= form_with url: drive_link_path, class: "upload stacked" do |f| %>
+                  <%= f.hidden_field :file_id, value: entry.id %>
+                  <%= f.text_field :title, value: entry.name, placeholder: Document.human_attribute_name(:title), required: true %>
+                  <%= f.select :doc_type, enum_options(Document, :doc_type) %>
+                  <%= f.select :target, grouped_options_for_select(@targets), { include_blank: t("drive.choose_target") }, required: true %>
+                  <%= f.submit t("drive.link"), class: "btn primary" %>
+                <% end %>
+              </details>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

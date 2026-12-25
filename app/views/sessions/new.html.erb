@@ -1,0 +1,18 @@
+<div class="login card">
+  <h1><%= t("app.name") %></h1>
+  <p class="muted">
+    <%= link_to "English", new_session_path(locale: "en") %> ·
+    <%= link_to "Čeština", new_session_path(locale: "cs") %>
+  </p>
+  <%= form_with url: session_path do |f| %>
+    <div class="field">
+      <%= f.label :email, t("sessions.email") %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "username", required: true %>
+    </div>
+    <div class="field">
+      <%= f.label :password, t("sessions.password") %>
+      <%= f.password_field :password, autocomplete: "current-password", required: true %>
+    </div>
+    <%= f.submit t("actions.sign_in"), class: "btn primary" %>
+  <% end %>
+</div>

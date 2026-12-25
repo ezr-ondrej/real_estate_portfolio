@@ -1,0 +1,72 @@
+cs:
+  actions:
+    add_loan: "Přidat hypotéku / úvěr"
+    add_loan_term: "Přidat změnu sazby"
+  nav:
+    loans: "Úvěry"
+  finance:
+    monthly_cashflow: "Měsíční cashflow"
+    monthly_noi: "Měsíční čistý provozní příjem"
+    monthly_debt_service: "Měsíční splátky úvěrů"
+    loan_balance: "Zůstatek úvěrů"
+    dscr: "Krytí splátek (čistý příjem / splátky)"
+    cash_on_cash: "Cash-on-cash výnos"
+    cashflow: "Cashflow"
+    ttm_noi_label: "Čistý provozní příjem (12 měsíců)"
+    ttm_debt_service: "Splátky úvěrů (12 měsíců)"
+    ttm_interest: "z toho úroky (odhad)"
+    ttm_principal: "z toho splacená jistina (odhad)"
+    ttm_cashflow: "Cashflow (12 měsíců)"
+    equity_invested: "Vaše vlastní prostředky (investováno minus úvěry)"
+    cashflow_note: "Cashflow = čistý provozní příjem - splátky úvěrů, před zdaněním příjmů a bez kapitálových výdajů. Vychází z posledních 12 měsíců; splátky se počítají z podmínek úvěru."
+    debt_service: "Splátky úvěrů"
+    cashflow_col: "Cashflow"
+    levered_roi: "Výnos vašich vlastních prostředků za %{years} let"
+    levered_annualized_roi: "Roční výnos vašich vlastních prostředků"
+  loans:
+    estimated_balance: "Odhadovaný zůstatek"
+    monthly_payment_now: "Měsíční splátka"
+    rate_now: "Úroková sazba"
+    remaining_months: "Zbývající splátky"
+    fixation_soon: "Fixace sazby končí %{date}. Až vám banka nabídne novou sazbu a splátku, přidejte je jako změnu sazby."
+    estimate_note: "Splátky, úroky a zůstatek se počítají z podmínek úvěru. Zadáním zůstatku z výpisu z banky upravíte odhad."
+    terms: "Změny sazby a splátky"
+    terms_hint: "Přidejte změnu, když se změní sazba nebo měsíční splátka (například po skončení fixace)."
+    by_year: "Splátky po letech"
+    payments: "Splátky"
+    interest: "Úroky"
+    principal: "Jistina"
+    balance_end: "Zůstatek na konci roku"
+  enums:
+    loan:
+      kind:
+        mortgage: "Hypotéka"
+        other: "Jiný úvěr"
+  activerecord:
+    models:
+      loan: "Úvěr"
+      loan_term: "Změna sazby"
+    attributes:
+      loan:
+        property_id: "Nemovitost"
+        kind: "Typ"
+        name: "Název"
+        lender_id: "Věřitel"
+        loan_number: "Číslo úvěru"
+        principal: "Vypůjčená částka"
+        start_date: "Čerpáno dne"
+        end_date: "Konečná splatnost"
+        interest_rate: "Úroková sazba (% ročně)"
+        monthly_payment: "Měsíční splátka"
+        payment_day: "Den splátky v měsíci (1-28)"
+        fixation_until: "Sazba fixována do"
+        balance_confirmed: "Potvrzený zůstatek (z výpisu)"
+        balance_confirmed_on: "Potvrzený zůstatek k datu"
+        current_balance: "Odhadovaný zůstatek"
+        notes: "Poznámky"
+      loan_term:
+        loan_id: "Úvěr"
+        effective_on: "Od měsíce"
+        interest_rate: "Nová úroková sazba (%)"
+        monthly_payment: "Nová měsíční splátka"
+        note: "Poznámka"

@@ -1,0 +1,20 @@
+<div class="page-head"><h1><%= t("bank_import.title") %></h1></div>
+<p class="muted"><%= t("bank_import.hint") %></p>
+
+<% if @result&.headers&.any? %>
+  <div class="card">
+    <h2><%= t("bank_import.headers_found") %></h2>
+    <p class="mono"><%= @result.headers.join(" | ") %></p>
+  </div>
+<% end %>
+
+<%= form_with url: bank_import_path, multipart: true, class: "card form" do |f| %>
+  <div class="field">
+    <%= f.label :file, t("bank_import.file") %>
+    <%= f.file_field :file, accept: ".csv,.txt,text/csv", required: true %>
+  </div>
+  <div class="actions">
+    <%= f.submit t("bank_import.import"), class: "btn primary" %>
+    <%= link_to t("actions.cancel"), bank_transactions_path, class: "btn" %>
+  </div>
+<% end %>

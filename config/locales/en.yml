@@ -1,0 +1,192 @@
+en:
+  app:
+    name: "Portfolio"
+  common:
+    bool_true: "Yes"
+    bool_false: "No"
+    none: "—"
+    empty: "Nothing here yet."
+  actions:
+    new: "New"
+    edit: "Edit"
+    delete: "Delete"
+    save: "Save"
+    cancel: "Cancel"
+    back: "Back"
+    upload: "Upload"
+    sign_in: "Sign in"
+    sign_out: "Sign out"
+    add_owner: "Add owner"
+    add_unit: "Add unit"
+    confirm_delete: "Delete this record? This cannot be undone."
+    new_record: "New %{model}"
+    edit_record: "Edit %{model}"
+  nav:
+    dashboard: "Dashboard"
+    properties: "Properties"
+    units: "Units"
+    owners: "Owners"
+    ownerships: "Ownership"
+    parties: "Contacts"
+    documents: "Documents"
+    rulesets: "Country rules"
+    users: "Users"
+    audit_logs: "Change history"
+  sessions:
+    email: "Email"
+    password: "Password"
+  flash:
+    created: "Created."
+    updated: "Saved."
+    deleted: "Deleted."
+    signed_in: "Signed in."
+    signed_out: "Signed out."
+    invalid_login: "Wrong email or password."
+    too_many_attempts: "Too many attempts. Try again in a few minutes."
+    login_required: "Please sign in."
+    not_authorized: "Your role does not allow this."
+    cannot_delete_self: "You cannot delete your own user."
+    download_failed: "The file could not be retrieved."
+    upload_failed: "The file could not be stored. Check the Google Drive settings and try again."
+  dashboard:
+    owners: "Current owners"
+    vacant: "Vacant units"
+    empty: "No properties yet. Add your first property to get started."
+  documents:
+    hint: "Files are stored in Google Drive and opened through this app. Upload new files from a property, unit, contact or owner page."
+  audit:
+    hint: "Last 200 changes."
+    when: "When"
+    who: "Who"
+    action: "Action"
+    record: "Record"
+    changes: "Changes"
+    actions:
+      create: "Created"
+      update: "Changed"
+      destroy: "Deleted"
+  rulesets:
+    data: "Rules data"
+    hint: "VAT rates, deposit limits and similar rules for this country. Verify against current law before relying on them. Edit via db/seeds.rb or the console for now."
+  enums:
+    property:
+      property_type:
+        apartment: "Apartment"
+        house: "House"
+        land: "Land"
+        commercial: "Commercial space"
+        other: "Other"
+    unit:
+      status:
+        vacant: "Vacant"
+        occupied: "Occupied"
+        under_renovation: "Under renovation"
+        owner_occupied: "Owner-occupied"
+    owner:
+      kind:
+        individual: "Individual"
+        company: "Company"
+    party:
+      kind:
+        person: "Person"
+        company: "Company"
+      roles:
+        tenant: "Tenant"
+        contractor: "Contractor"
+        manager: "Property manager"
+        accountant: "Accountant"
+        lender: "Lender"
+        insurer: "Insurer"
+        other: "Other"
+    document:
+      doc_type:
+        contract: "Contract"
+        permit: "Permit"
+        plan: "Plan / drawing"
+        photo: "Photo"
+        invoice: "Invoice"
+        inspection: "Inspection report"
+        insurance: "Insurance"
+        other: "Other"
+    user:
+      role:
+        admin: "Admin"
+        manager: "Manager"
+        accountant: "Accountant"
+      locale:
+        en: "English"
+        cs: "Čeština"
+  activerecord:
+    models:
+      property: "Property"
+      unit: "Unit"
+      owner: "Owner"
+      ownership: "Ownership"
+      party: "Contact"
+      document: "Document"
+      user: "User"
+      ruleset: "Country rules"
+    attributes:
+      property:
+        name: "Name"
+        property_type: "Type"
+        address_line: "Address"
+        postal_code: "Postal code"
+        city: "City"
+        country: "Country (ISO code)"
+        currency: "Currency"
+        purchase_date: "Purchase date"
+        purchase_price: "Purchase price"
+        notes: "Notes"
+      unit:
+        property_id: "Property"
+        name: "Name"
+        status: "Status"
+        area_m2: "Area (m²)"
+        rooms: "Rooms"
+        notes: "Notes"
+      owner:
+        kind: "Kind"
+        name: "Name"
+        tax_id: "Tax ID"
+        country: "Country (ISO code)"
+        vat_recoverable: "VAT recoverable"
+        notes: "Notes"
+      ownership:
+        owner_id: "Owner"
+        property_id: "Property"
+        share_percent: "Share (%)"
+        valid_from: "Owned from"
+        valid_to: "Owned until"
+      party:
+        kind: "Kind"
+        name: "Name"
+        roles: "Roles"
+        email: "Email"
+        phone: "Phone"
+        address: "Address"
+        tax_id: "Tax ID"
+        notes: "Notes"
+      document:
+        title: "Title"
+        doc_type: "Type"
+        file: "File"
+        documentable: "Belongs to"
+        uploaded_by: "Uploaded by"
+        created_at: "Added"
+      user:
+        name: "Name"
+        email: "Email"
+        role: "Role"
+        locale: "Language"
+        password: "Password (leave blank to keep)"
+      ruleset:
+        country: "Country (ISO code)"
+        name: "Name"
+        currency: "Currency"
+        default_locale: "Default language"
+    errors:
+      messages:
+        exceeds_total: "makes total ownership of this property exceed 100% in that period"
+        before_start: "cannot be before the start date"
+        too_big: "is too large (maximum 50 MB)"

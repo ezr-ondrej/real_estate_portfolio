@@ -1,0 +1,49 @@
+<% targets = [documentable, *local_assigns.fetch(:extra_targets, [])] %>
+<section class="card">
+  <h2><%= t("nav.documents") %></h2>
+  <% docs = Document.where(documentable: targets).includes(:documentable).order(created_at: :desc) %>
+  <% if docs.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= Document.human_attribute_name(:title) %></th>
+          <th><%= Document.human_attribute_name(:doc_type) %></th>
+          <th><%= Document.human_attribute_name(:created_at) %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% docs.each do |doc| %>
+          <tr>
+            <td>
+              <%= link_to doc.title, document_path(doc), target: "_blank", rel: "noopener" %>
+              <% if targets.size > 1 && doc.documentable != documentable %>
+                <span class="muted">· <%= doc.documentable.name %></span>
+              <% end %>
+            </td>
+            <td><%= enum_label(Document, :doc_type, doc.doc_type) %></td>
+            <td><%= l(doc.created_at.to_date) %></td>
+            <td><%= delete_button(doc) if current_user.can_write? %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+
+  <% if current_user.can_write? %>
+    <%= form_with model: Document.new, url: documents_path, multipart: true, class: "upload" do |f| %>
+      <% if targets.size > 1 %>
+        <%= select_tag :target, options_for_select(targets.map { |tg| [tg == documentable ? tg.to_s : "#{tg.class.model_name.human}: #{tg.name}", "#{tg.class.name}:#{tg.id}"] }) %>
+      <% else %>
+        <%= f.hidden_field :documentable_type, value: documentable.class.name %>
+        <%= f.hidden_field :documentable_id, value: documentable.id %>
+      <% end %>
+      <%= f.text_field :title, placeholder: Document.human_attribute_name(:title), required: true %>
+      <%= f.select :doc_type, enum_options(Document, :doc_type) %>
+      <%= f.file_field :file, required: true %>
+      <%= f.submit t("actions.upload"), class: "btn primary" %>
+    <% end %>
+  <% end %>
+</section>

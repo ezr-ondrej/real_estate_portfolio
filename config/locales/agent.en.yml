@@ -1,0 +1,54 @@
+en:
+  nav:
+    reminders: "Reminders"
+    api_tokens: "AI agents"
+  dashboard:
+    reminders: "Reminders due"
+  reminders:
+    done: "Done"
+  agent:
+    title: "AI agents"
+    hint: "Give an AI assistant (for example Claude) controlled access to the portfolio through the MCP interface. A read-only token can look at and calculate everything. A draft token can also create reminders, settlement drafts and project plans. Neither can issue, settle, edit or delete anything. Everything an agent creates is marked in the audit log."
+    connect: "How to connect"
+    endpoint: "Endpoint"
+    connect_hint: "Add this address as a remote MCP server in your AI client and send the token as the header Authorization: Bearer <token>. Serve the app over HTTPS only."
+    new_token: "New agent token"
+    token_created: "Token created"
+    copy_now: "Copy this token now. It is shown only once and cannot be recovered."
+    header_hint: "Send it as the header"
+    back: "Back to the list"
+    revoke: "Revoke"
+    revoked: "Token revoked."
+    confirm_revoke: "Revoke this token? The agent loses access immediately."
+    name_hint: "For example the name of the agent or the computer it runs on."
+    role_hint: "Read-only: look and calculate. Drafts: also create reminders, settlement drafts and project plans."
+    status:
+      active: "Active"
+      revoked: "Revoked"
+      expired: "Expired"
+  enums:
+    api_token:
+      role:
+        read: "Read-only"
+        draft: "Read and create drafts"
+    reminder:
+      status:
+        open: "Open"
+        done: "Done"
+  activerecord:
+    models:
+      api_token: "Agent token"
+      reminder: "Reminder"
+    attributes:
+      api_token:
+        name: "Name"
+        token_prefix: "Token"
+        role: "Access"
+        last_used_at: "Last used"
+        expires_on: "Expires (optional)"
+      reminder:
+        title: "Title"
+        body: "Details"
+        due_on: "Due"
+        status: "Status"
+        property_id: "Property"

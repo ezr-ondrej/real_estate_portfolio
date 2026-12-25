@@ -1,0 +1,29 @@
+<div class="page-head"><h1><%= t("nav.documents") %></h1></div>
+<p class="muted"><%= t("documents.hint") %></p>
+
+<% if @documents.empty? %>
+  <p class="muted"><%= t("common.empty") %></p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th><%= Document.human_attribute_name(:title) %></th>
+        <th><%= Document.human_attribute_name(:doc_type) %></th>
+        <th><%= Document.human_attribute_name(:documentable) %></th>
+        <th><%= Document.human_attribute_name(:uploaded_by) %></th>
+        <th><%= Document.human_attribute_name(:created_at) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @documents.each do |doc| %>
+        <tr>
+          <td><%= link_to doc.title, document_path(doc), target: "_blank", rel: "noopener" %></td>
+          <td><%= enum_label(Document, :doc_type, doc.doc_type) %></td>
+          <td><%= link_to doc.documentable.to_s, doc.home %></td>
+          <td><%= doc.uploaded_by.to_s.presence || t("common.none") %></td>
+          <td><%= l(doc.created_at.to_date) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

@@ -1,0 +1,79 @@
+<%# Lease form grouped in sections; service advances are edited in bulk as rows. %>
+<% sections = [
+  [:parties, %i[property_id unit_id tenant_id]],
+  [:term, %i[start_date end_date notice_months]],
+  [:rent, %i[monthly_rent due_day variable_symbol tenant_account]],
+  [:indexation, %i[indexation_type indexation_percent indexation_month]],
+  [:deposit, %i[deposit_amount deposit_received_on]]
+] %>
+<% by_name = form_fields.index_by(&:first) %>
+<%= form_with model: record, class: "card form lease-form" do |f| %>
+  <% if record.errors.any? %>
+    <div class="flash alert">
+      <ul><% record.errors.full_messages.each do |msg| %><li><%= msg %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <% sections.each do |key, names| %>
+    <fieldset class="form-section">
+      <legend><%= t("lease_form.#{key}") %></legend>
+      <div class="form-grid">
+        <% names.each do |name| %>
+          <% _, type, options = by_name[name] %>
+          <div class="field"><%= f.label name, model.human_attribute_name(name) %><%= form_input(f, name, type, options) %></div>
+        <% end %>
+      </div>
+    </fieldset>
+  <% end %>
+
+  <fieldset class="form-section">
+    <legend><%= t("lease_form.services") %></legend>
+    <p class="muted"><%= t("lease_form.services_hint") %></p>
+    <div class="form-grid">
+      <div class="field"><%= f.label :occupants, model.human_attribute_name(:occupants) %><%= form_input(f, :occupants, :number) %></div>
+      <div class="field"><%= f.label :service_charges, t("lease_form.lump_sum") %><%= form_input(f, :service_charges, :number) %></div>
+    </div>
+
+    <table class="advance-rows">
+      <thead>
+        <tr>
+          <th><%= LeaseAdvance.human_attribute_name(:service_type) %></th>
+          <th><%= LeaseAdvance.human_attribute_name(:effective_on) %></th>
+          <th><%= LeaseAdvance.human_attribute_name(:monthly_amount) %></th>
+          <th><%= LeaseAdvance.human_attribute_name(:note) %></th>
+          <th><%= t("lease_form.remove") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% f.object.advance_rows.each_with_index do |advance, i| %>
+          <% pre = "lease[advances_attributes][#{i}]" %>
+          <tr>
+            <td>
+              <% if advance.persisted? %><%= hidden_field_tag "#{pre}[id]", advance.id, id: nil %><% end %>
+              <%= select_tag "#{pre}[service_type]", options_for_select(enum_options(LeaseAdvance, :service_type), advance.service_type), include_blank: true, id: nil %>
+            </td>
+            <td><%= date_field_tag "#{pre}[effective_on]", advance.effective_on, id: nil %></td>
+            <td><%= number_field_tag "#{pre}[monthly_amount]", advance.monthly_amount, step: "any", id: nil %></td>
+            <td><%= text_field_tag "#{pre}[note]", advance.note, id: nil %></td>
+            <td class="center">
+              <% if advance.persisted? %>
+                <%= check_box_tag "#{pre}[_destroy]", "1", false, id: nil %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p class="muted"><%= t("lease_form.rows_hint") %></p>
+  </fieldset>
+
+  <fieldset class="form-section">
+    <legend><%= t("lease_form.notes") %></legend>
+    <div class="field wide"><%= f.label :notes, model.human_attribute_name(:notes) %><%= form_input(f, :notes, :textarea) %></div>
+  </fieldset>
+
+  <div class="actions">
+    <%= f.submit t("actions.save"), class: "btn primary" %>
+    <%= link_to t("actions.cancel"), cancel_path, class: "btn" %>
+  </div>
+<% end %>

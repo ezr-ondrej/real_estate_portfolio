@@ -1,0 +1,208 @@
+<% calc = @calculator %>
+<% cur = calc.currency %>
+<div class="page-head">
+  <h1><%= @property.name %> · <%= t("nav.finance") %></h1>
+  <div class="actions">
+    <%= link_to t("actions.back"), finance_path, class: "btn" %>
+    <%= link_to t("nav.incomes"), incomes_path(property_id: @property.id), class: "btn" %>
+    <%= link_to t("nav.expenses"), expenses_path(property_id: @property.id), class: "btn" %>
+    <% if current_user.can_write? %>
+      <%= link_to t("actions.add_income"), new_income_path(property_id: @property.id), class: "btn" %>
+      <%= link_to t("actions.add_expense"), new_expense_path(property_id: @property.id), class: "btn" %>
+      <% if @property.roi_assumption %>
+        <%= link_to t("finance.edit_assumptions"), edit_roi_assumption_path(@property.roi_assumption), class: "btn primary" %>
+      <% else %>
+        <%= link_to t("finance.set_assumptions"), new_roi_assumption_path(property_id: @property.id), class: "btn primary" %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<p class="muted"><%= t("finance.rent_note") %></p>
+<p class="muted"><%= t("finance.utilities_note") %></p>
+<p class="muted"><%= calc.net_of_vat? ? t("finance.vat_net_note") : t("finance.vat_gross_note") %></p>
+
+<div class="stats">
+  <div class="stat card"><strong><%= money(calc.invested, cur) %></strong><span><%= t("finance.invested") %></span></div>
+  <div class="stat card"><strong><%= money(calc.ttm_income, cur) %></strong><span><%= t("finance.ttm_income") %></span></div>
+  <div class="stat card"><strong><%= money(calc.ttm_operating_expenses, cur) %></strong><span><%= t("finance.ttm_expenses") %></span></div>
+  <div class="stat card"><strong><%= money(calc.ttm_noi, cur) %></strong><span><%= t("finance.noi") %></span></div>
+  <div class="stat card <%= 'over' if calc.arrears.positive? %>"><strong><%= money(calc.arrears, cur) %></strong><span><%= t("finance.arrears") %></span></div>
+  <div class="stat card"><strong><%= pct(calc.gross_yield) %></strong><span><%= t("finance.gross_yield") %></span></div>
+  <div class="stat card"><strong><%= pct(calc.net_yield) %></strong><span><%= t("finance.net_yield") %></span></div>
+</div>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("finance.cashflow") %></h2>
+    <%= link_to t("actions.add_loan"), new_loan_path(property_id: @property.id), class: "btn" if current_user.can_write? && !calc.levered? %>
+  </div>
+  <div class="stats">
+    <div class="stat card <%= 'over' if calc.monthly_cashflow.negative? %>"><strong><%= money(calc.monthly_cashflow, cur) %></strong><span><%= t("finance.monthly_cashflow") %></span></div>
+    <div class="stat card"><strong><%= money(calc.ttm_noi / 12, cur) %></strong><span><%= t("finance.monthly_noi") %></span></div>
+    <div class="stat card"><strong><%= money(calc.monthly_debt_service, cur) %></strong><span><%= t("finance.monthly_debt_service") %></span></div>
+    <% if calc.levered? %>
+      <div class="stat card"><strong><%= calc.dscr ? number_with_precision(calc.dscr, precision: 2) : t("common.none") %></strong><span><%= t("finance.dscr") %></span></div>
+      <div class="stat card"><strong><%= pct(calc.cash_on_cash) %></strong><span><%= t("finance.cash_on_cash") %></span></div>
+      <div class="stat card"><strong><%= money(calc.loan_balance, cur) %></strong><span><%= t("finance.loan_balance") %></span></div>
+    <% end %>
+  </div>
+  <% if calc.levered? %>
+    <dl class="details">
+      <dt><%= t("finance.ttm_noi_label") %></dt><dd><%= money(calc.ttm_noi, cur) %></dd>
+      <dt><%= t("finance.ttm_debt_service") %></dt><dd><%= money(calc.ttm_debt_service, cur) %></dd>
+      <dt><%= t("finance.ttm_interest") %></dt><dd><%= money(calc.ttm_interest, cur) %></dd>
+      <dt><%= t("finance.ttm_principal") %></dt><dd><%= money(calc.ttm_principal_repaid, cur) %></dd>
+      <dt><strong><%= t("finance.ttm_cashflow") %></strong></dt><dd><strong><%= money(calc.ttm_cashflow, cur) %></strong></dd>
+      <dt><%= t("finance.equity_invested") %></dt><dd><%= money(calc.equity_invested, cur) %></dd>
+    </dl>
+    <p>
+      <% calc.loans.each do |loan| %>
+        <%= link_to loan.name, loan, class: "btn" %>
+      <% end %>
+    </p>
+  <% end %>
+  <p class="muted"><%= t("finance.cashflow_note") %></p>
+</section>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("finance.value_section") %></h2>
+    <%= link_to t("actions.add_valuation"), new_property_valuation_path(property_id: @property.id), class: "btn primary" if current_user.can_write? %>
+  </div>
+  <% if calc.current_value.nil? %>
+    <p class="muted"><%= t("finance.no_value") %></p>
+  <% else %>
+    <% if calc.value_stale? %>
+      <div class="flash alert"><%= t("finance.value_stale", date: l(calc.value_as_of)) %></div>
+    <% end %>
+    <div class="stats">
+      <div class="stat card"><strong><%= money(calc.current_value, cur) %></strong><span><%= t("finance.current_value") %> · <%= l(calc.value_as_of) %></span></div>
+      <% if calc.appreciation %>
+        <div class="stat card <%= 'over' if calc.appreciation.negative? %>"><strong><%= money(calc.appreciation, cur) %></strong><span><%= t("finance.appreciation") %> (<%= pct(calc.appreciation_pct) %>)</span></div>
+      <% end %>
+      <% if calc.annualized_appreciation %>
+        <div class="stat card"><strong><%= pct(calc.annualized_appreciation) %></strong><span><%= t("finance.annual_appreciation") %></span></div>
+      <% end %>
+      <div class="stat card <%= 'over' if calc.total_return_to_date.negative? %>"><strong><%= pct(calc.roi_to_date) %></strong><span><%= t("finance.roi_to_date") %></span></div>
+      <% if calc.levered? %>
+        <div class="stat card"><strong><%= money(calc.equity_now, cur) %></strong><span><%= t("finance.equity_now") %></span></div>
+        <div class="stat card <%= 'over' if calc.levered_gain_to_date.negative? %>"><strong><%= pct(calc.levered_roi_to_date) %></strong><span><%= t("finance.levered_roi_to_date") %></span></div>
+      <% end %>
+    </div>
+    <dl class="details">
+      <dt><%= t("finance.unrealized_gain") %></dt><dd><%= money(calc.unrealized_gain, cur) %></dd>
+      <dt><%= t("finance.cumulative_noi") %></dt><dd><%= money(calc.cumulative_noi, cur) %></dd>
+      <dt><strong><%= t("finance.total_return_to_date") %></strong></dt><dd><strong><%= money(calc.total_return_to_date, cur) %></strong></dd>
+      <dt><%= t("finance.net_sale_proceeds") %></dt><dd><%= money(calc.net_sale_proceeds, cur) %></dd>
+    </dl>
+    <p class="muted"><%= t("finance.value_note") %></p>
+  <% end %>
+
+  <% valuations = @property.valuations.order(valued_on: :desc, id: :desc).to_a %>
+  <% if valuations.any? %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= PropertyValuation.human_attribute_name(:valued_on) %></th>
+          <th><%= PropertyValuation.human_attribute_name(:value) %></th>
+          <th><%= PropertyValuation.human_attribute_name(:source) %></th>
+          <th><%= PropertyValuation.human_attribute_name(:note) %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% valuations.each do |valuation| %>
+          <tr>
+            <td><%= l(valuation.valued_on) %></td>
+            <td><%= money(valuation.value, cur) %></td>
+            <td><%= display_value(valuation, :source) %></td>
+            <td><%= valuation.note %></td>
+            <td class="row-actions">
+              <% if current_user.can_write? %>
+                <%= link_to t("actions.edit"), edit_property_valuation_path(valuation) %>
+                <%= delete_button(valuation) %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<section class="card">
+  <h2><%= t("finance.invested_breakdown") %></h2>
+  <dl class="details">
+    <dt><%= t("finance.purchase_price") %></dt><dd><%= money(calc.purchase_price, cur) %></dd>
+    <dt><%= t("finance.construction") %></dt><dd><%= money(calc.construction_cost, cur) %></dd>
+    <dt><%= t("finance.capital_expenses") %></dt><dd><%= money(calc.capital_expenses, cur) %></dd>
+    <dt><strong><%= t("finance.invested") %></strong></dt><dd><strong><%= money(calc.invested, cur) %></strong></dd>
+    <dt><%= t("finance.total_income") %></dt><dd><%= money(calc.total_income, cur) %></dd>
+    <dt><%= t("finance.total_expenses") %></dt><dd><%= money(calc.total_operating_expenses, cur) %></dd>
+  </dl>
+  <p class="muted"><%= t("finance.invested_note") %></p>
+</section>
+
+<section class="card">
+  <h2><%= t("finance.projection") %></h2>
+
+  <% if !calc.projectable? %>
+    <p class="muted"><%= t("finance.not_projectable") %></p>
+  <% else %>
+    <p class="muted">
+      <%= t("finance.value_start", value: calc.current_value ? t("finance.value_start_valuation") : t("finance.value_start_invested")) %>
+      <%= t("finance.sources", income: t("finance.source_#{calc.income_source}"), expenses: t("finance.source_#{calc.expenses_source}"), years: calc.horizon) %>
+    </p>
+
+    <div class="stats">
+      <div class="stat card"><strong><%= pct(calc.total_roi) %></strong><span><%= t("finance.total_roi", years: calc.horizon) %></span></div>
+      <div class="stat card"><strong><%= pct(calc.annualized_roi) %></strong><span><%= t("finance.annualized_roi") %></span></div>
+      <div class="stat card"><strong><%= calc.payback_year ? t("finance.year_n", n: calc.payback_year) : t("finance.beyond_horizon") %></strong><span><%= t("finance.payback") %></span></div>
+      <div class="stat card"><strong><%= money(calc.exit_value, cur) %></strong><span><%= t("finance.exit_value") %></span></div>
+      <% if calc.levered? %>
+        <div class="stat card"><strong><%= pct(calc.levered_roi) %></strong><span><%= t("finance.levered_roi", years: calc.horizon) %></span></div>
+        <div class="stat card"><strong><%= pct(calc.levered_annualized_roi) %></strong><span><%= t("finance.levered_annualized_roi") %></span></div>
+      <% end %>
+    </div>
+
+    <% max_net = [calc.projection.map { |r| r.net.abs }.max, 1].max %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= t("finance.year") %></th>
+          <th><%= t("finance.income") %></th>
+          <th><%= t("finance.expenses") %></th>
+          <th><%= t("finance.net") %></th>
+          <th><%= t("finance.cumulative") %></th>
+          <th><%= t("finance.value") %></th>
+          <% if calc.levered? %>
+            <th><%= t("finance.debt_service") %></th>
+            <th><%= t("finance.cashflow_col") %></th>
+            <th><%= t("finance.loan_balance") %></th>
+          <% end %>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% calc.projection.each do |row| %>
+          <tr>
+            <td><%= row.number %></td>
+            <td><%= money(row.income, cur) %></td>
+            <td><%= money(row.expenses, cur) %></td>
+            <td class="<%= 'neg' if row.net.negative? %>"><%= money(row.net, cur) %></td>
+            <td><%= money(row.cumulative, cur) %></td>
+            <td><%= money(row.value, cur) %></td>
+            <% if calc.levered? %>
+              <td><%= money(row.debt_service, cur) %></td>
+              <td class="<%= 'neg' if row.cashflow.negative? %>"><%= money(row.cashflow, cur) %></td>
+              <td><%= money(row.loan_balance, cur) %></td>
+            <% end %>
+            <td class="barcell"><div class="bar <%= 'neg' if row.net.negative? %>" style="width: <%= (row.net.abs / max_net * 100).round %>%"></div></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <p class="muted"><%= t("finance.disclaimer") %></p>
+  <% end %>
+</section>

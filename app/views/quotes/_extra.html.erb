@@ -1,0 +1,11 @@
+<% cur = record.currency %>
+<section class="card">
+  <h2><%= t("construction.vat") %></h2>
+  <dl class="details">
+    <dt><%= t("construction.gross") %></dt><dd><%= money(record.amount, cur) %></dd>
+    <dt><%= Quote.human_attribute_name(:vat_amount) %></dt><dd><%= record.vat_amount ? money(record.vat_amount, cur) : t("common.none") %></dd>
+    <dt><%= t("construction.net") %></dt><dd><%= money(record.net_amount, cur) %></dd>
+  </dl>
+  <p><%= link_to record.project.name, record.project %></p>
+</section>
+<%= render "documents/section", documentable: record %>

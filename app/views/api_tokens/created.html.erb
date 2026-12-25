@@ -1,0 +1,8 @@
+<h1><%= t("agent.token_created") %></h1>
+<section class="card">
+  <p><strong><%= t("agent.copy_now") %></strong></p>
+  <p><code class="mono" style="word-break: break-all; font-size: 1.05rem;"><%= @plain %></code></p>
+  <p><%= t("agent.endpoint") %>: <code><%= mcp_url %></code></p>
+  <p class="muted"><%= t("agent.header_hint") %> <code>Authorization: Bearer &lt;token&gt;</code></p>
+  <p><%= link_to t("agent.back"), api_tokens_path, class: "btn" %></p>
+</section>

@@ -1,0 +1,17 @@
+cs:
+  bank_import:
+    title: "Import výpisu z banky"
+    hint: "V internetovém bankovnictví Air Bank exportujte pohyby na účtu jako CSV a nahrajte soubor sem. Příchozí platby se automaticky spárují s nájemními smlouvami; odchozí platby se přeskočí. Opakované nahrání stejného období je bezpečné."
+    file: "Soubor CSV"
+    import: "Importovat"
+    no_file: "Nejprve vyberte soubor."
+    headers_found: "Sloupce nalezené v souboru"
+    missing_columns: "Nenašel jsem sloupec: %{columns}. Sloupce nalezené ve vašem souboru jsou uvedeny níže."
+    done: "Naimportováno %{created} nových plateb (%{matched} spárováno s nájemní smlouvou, %{unmatched} nespárováno). Přeskočeno %{existing} již importovaných a %{outgoing} odchozích."
+    columns:
+      date: "datum"
+      amount: "částka"
+    errors:
+      empty: "Soubor je prázdný."
+      too_big: "Soubor je příliš velký (maximum 5 MB)."
+      unreadable: "Soubor se nepodařilo přečíst jako CSV."

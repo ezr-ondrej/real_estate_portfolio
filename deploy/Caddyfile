@@ -1,0 +1,11 @@
+# /etc/caddy/Caddyfile - Caddy gets and renews the HTTPS certificate by itself.
+# Replace the host name; the DNS A record must already point to this server, ports 80 and 443 open.
+portfolio.example.com {
+	encode zstd gzip
+	request_body {
+		max_size 30MB # document uploads
+	}
+	reverse_proxy 127.0.0.1:3000 {
+		health_uri /up
+	}
+}

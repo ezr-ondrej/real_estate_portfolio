@@ -1,0 +1,21 @@
+<div class="page-head">
+  <h1><%= record.to_s %></h1>
+  <div class="actions">
+    <%= link_to t("actions.back"), polymorphic_path(model), class: "btn" %>
+    <% if current_user.can_write? %>
+      <%= link_to t("actions.edit"), edit_polymorphic_path(record), class: "btn" %>
+      <%= delete_button(record) %>
+    <% end %>
+  </div>
+</div>
+
+<dl class="details card">
+  <% field_defs.reject { |_, type, _| type == :password }.each do |name, _, _| %>
+    <dt><%= model.human_attribute_name(name) %></dt>
+    <dd><%= display_value(record, name) %></dd>
+  <% end %>
+</dl>
+
+<% if lookup_context.exists?("extra", [controller_path], true) %>
+  <%= render "#{controller_path}/extra", record: record %>
+<% end %>

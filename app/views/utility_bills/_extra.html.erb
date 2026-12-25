@@ -1,0 +1,43 @@
+<% cur = record.currency %>
+<section class="card">
+  <h2><%= t("utilities.result") %></h2>
+  <dl class="details">
+    <dt><%= UtilityBill.human_attribute_name(:amount) %></dt><dd><%= money(record.amount, cur) %></dd>
+    <dt><%= UtilityBill.human_attribute_name(:advances_paid) %></dt><dd><%= money(record.advances_paid, cur) %></dd>
+    <dt><strong><%= record.balance.negative? ? t("utilities.you_owe") : t("utilities.supplier_owes") %></strong></dt>
+    <dd class="<%= 'neg' if record.balance.negative? %>"><strong><%= money(record.balance.abs, cur) %></strong></dd>
+    <% if record.consumption.present? && record.consumption.positive? %>
+      <dt><%= t("utilities.cost_per_unit") %></dt>
+      <dd><%= money(record.amount / record.consumption, cur) %> / <%= record.consumption_unit.presence || "unit" %></dd>
+    <% end %>
+    <dt><%= t("construction.net") %></dt><dd><%= money(record.net_amount, cur) %></dd>
+  </dl>
+  <p><%= link_to record.utility_contract.to_s, record.utility_contract %></p>
+</section>
+<% if record.utility_contract.rechargeable && record.utility_contract.allocation_method == "meter" %>
+  <section class="card">
+    <div class="page-head">
+      <h2><%= t("settlements.consumption") %></h2>
+      <%= link_to t("actions.add_consumption"), new_utility_consumption_path(utility_bill_id: record.id), class: "btn" if current_user.can_write? %>
+    </div>
+    <p class="muted"><%= t("settlements.consumption_hint") %></p>
+    <table>
+      <tbody>
+        <% record.consumptions.includes(:unit).each do |reading| %>
+          <tr>
+            <td><%= reading.unit.name %></td>
+            <td><%= reading.quantity %> <%= record.consumption_unit %></td>
+            <td class="row-actions">
+              <% if current_user.can_write? %>
+                <%= link_to t("actions.edit"), edit_utility_consumption_path(reading) %>
+                <%= delete_button(reading) %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </section>
+<% end %>
+
+<%= render "documents/section", documentable: record %>

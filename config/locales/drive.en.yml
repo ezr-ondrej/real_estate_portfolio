@@ -1,0 +1,16 @@
+en:
+  nav:
+    drive: "Google Drive"
+  drive:
+    hint: "Files in the Drive folder you connected. Open a folder, then link a file to a property, project, invoice or other record. Linking never moves, changes or deletes the file in Drive."
+    root: "Drive root"
+    name: "Name"
+    modified: "Modified"
+    linked_to: "Linked to"
+    link: "Link to record"
+    choose_target: "Attach to…"
+    linked: "File linked."
+    not_configured: "Google Drive is not configured."
+    invalid_folder: "That folder is not inside the connected Drive folder."
+    invalid_file: "That file cannot be linked."
+    error: "Google Drive could not be reached. Check the Drive settings and try again."

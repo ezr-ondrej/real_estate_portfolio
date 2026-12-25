@@ -1,0 +1,164 @@
+<% valuation = record.valuation_on(Date.current) %>
+<p>
+  <%= link_to t("finance.open_for_property"), property_finance_path(record), class: "btn" %>
+  <% if valuation %>
+    <span class="muted"><%= t("finance.current_value") %>: <strong><%= money(valuation.value, record.currency) %></strong> (<%= l(valuation.valued_on) %>)</span>
+  <% end %>
+  <%= link_to t("actions.add_valuation"), new_property_valuation_path(property_id: record.id), class: "btn" if current_user.can_write? %>
+</p>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("nav.ownerships") %></h2>
+    <%= link_to t("actions.add_owner"), new_ownership_path(property_id: record.id), class: "btn" if current_user.can_write? %>
+  </div>
+  <% if record.ownerships.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th><%= Ownership.human_attribute_name(:owner_id) %></th>
+          <th><%= Ownership.human_attribute_name(:share_percent) %></th>
+          <th><%= Ownership.human_attribute_name(:valid_from) %></th>
+          <th><%= Ownership.human_attribute_name(:valid_to) %></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% record.ownerships.includes(:owner).order(:valid_from).each do |o| %>
+          <tr>
+            <td><%= link_to o.owner.name, o.owner %></td>
+            <td><%= display_value(o, :share_percent) %>%</td>
+            <td><%= display_value(o, :valid_from) %></td>
+            <td><%= display_value(o, :valid_to) %></td>
+            <td class="row-actions">
+              <% if current_user.can_write? %>
+                <%= link_to t("actions.edit"), edit_ownership_path(o) %>
+                <%= delete_button(o) %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("nav.leases") %></h2>
+    <%= link_to t("actions.add_lease"), new_lease_path(property_id: record.id), class: "btn" if current_user.can_write? %>
+  </div>
+  <% if record.leases.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <thead><tr><th><%= Lease.human_attribute_name(:tenant_id) %></th><% unless record.apartment? %><th><%= Lease.human_attribute_name(:unit_id) %></th><% end %><th><%= Lease.human_attribute_name(:monthly_rent) %></th><th><%= Lease.human_attribute_name(:end_date) %></th></tr></thead>
+      <tbody>
+        <% record.leases.includes(:tenant, :unit).order(start_date: :desc).each do |lease| %>
+          <tr>
+            <td><%= link_to lease.tenant.name, lease %></td>
+            <% unless record.apartment? %><td><%= lease.unit&.name || t("common.none") %></td><% end %>
+            <td><%= money(lease.rent_on(Date.current), record.currency) %></td>
+            <td><%= display_value(lease, :end_date) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<section class="card">
+  <div class="page-head">
+    <h2><%= t("nav.loans") %></h2>
+    <%= link_to t("actions.add_loan"), new_loan_path(property_id: record.id), class: "btn" if current_user.can_write? %>
+  </div>
+  <% if record.loans.empty? %>
+    <p class="muted"><%= t("common.empty") %></p>
+  <% else %>
+    <table>
+      <thead><tr><th><%= Loan.human_attribute_name(:name) %></th><th><%= Loan.human_attribute_name(:lender_id) %></th><th><%= t("loans.estimated_balance") %></th><th><%= t("loans.monthly_payment_now") %></th><th><%= t("loans.rate_now") %></th></tr></thead>
+      <tbody>
+        <% record.loans.includes(:lender).each do |loan| %>
+          <tr>
+            <td><%= link_to loan.name, loan %></td>
+            <td><%= loan.lender&.name || t("common.none") %></td>
+            <td><%= money(loan.current_balance, record.currency) %></td>
+            <td><%= money(loan.current_payment, record.currency) %></td>
+            <td><%= loan.current_rate %> %</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<% writer = current_user.can_write? %>
+<% units = record.units.order(:name).to_a %>
+<% current_leases = record.leases.active_on(Date.current).includes(:tenant).group_by(&:unit_id) %>
+
+<% if record.apartment? && units.size <= 1 %>
+  <%# A flat has exactly one unit: show its details right here instead of a unit list. %>
+  <section class="card">
+    <div class="page-head">
+      <h2><%= t("properties.flat_details") %></h2>
+      <% if units.first && writer %>
+        <%= link_to t("actions.edit"), edit_unit_path(units.first), class: "btn" %>
+      <% end %>
+    </div>
+    <% if units.first %>
+      <dl class="details">
+        <dt><%= Unit.human_attribute_name(:status) %></dt><dd><%= display_value(units.first, :status) %></dd>
+        <dt><%= Unit.human_attribute_name(:area_m2) %></dt><dd><%= display_value(units.first, :area_m2) %></dd>
+        <dt><%= Unit.human_attribute_name(:rooms) %></dt><dd><%= display_value(units.first, :rooms) %></dd>
+        <dt><%= t("properties.current_tenant") %></dt>
+        <dd><%= safe_join((current_leases.values.flatten).map { |l| link_to(l.tenant.name, l) }, ", ").presence || t("common.none") %></dd>
+      </dl>
+    <% end %>
+  </section>
+<% else %>
+  <section class="card">
+    <div class="page-head">
+      <h2><%= t("nav.units") %></h2>
+      <%= link_to t("actions.add_unit"), new_unit_path(property_id: record.id), class: "btn" if writer %>
+    </div>
+    <% if units.empty? %>
+      <p class="muted"><%= t("common.empty") %></p>
+    <% else %>
+      <table>
+        <thead>
+          <tr>
+            <th><%= Unit.human_attribute_name(:name) %></th>
+            <th><%= Unit.human_attribute_name(:status) %></th>
+            <th><%= Unit.human_attribute_name(:area_m2) %></th>
+            <th><%= Unit.human_attribute_name(:rooms) %></th>
+            <th><%= t("properties.current_tenant") %></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% units.each do |u| %>
+            <tr>
+              <td><%= u.name %></td>
+              <td><%= display_value(u, :status) %></td>
+              <td><%= display_value(u, :area_m2) %></td>
+              <td><%= display_value(u, :rooms) %></td>
+              <td><%= safe_join((current_leases[u.id] || []).map { |l| link_to(l.tenant.name, l) }, ", ").presence || t("common.none") %></td>
+              <td class="row-actions">
+                <% if writer %>
+                  <%= link_to t("actions.edit"), edit_unit_path(u) %>
+                  <%= delete_button(u) %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </section>
+<% end %>
+
+<%= render "properties/utilities", record: record %>
+
+<%= render "documents/section", documentable: record, extra_targets: record.units.order(:name).to_a %>
