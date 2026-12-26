@@ -7,9 +7,9 @@ ruby = "3.4.13"
 # settings from /etc/rails-apps/estate-portfolio.env (see deploy/production.env.example).
 [bootstrap.linux.systemd.units.estate-portfolio]
 description = "Real estate portfolio (Rails/Puma)"
-exec_start = "bundle exec puma -C config/puma.rb"
+exec_start = "%h/.local/bin/mise exec -- bundle exec puma -C config/puma.rb"
 working_directory = "{{ config_root }}"
-environment_file = ["/etc/rails-apps/estate-portfolio.env"]
+environment_file = "/etc/rails-apps/estate-portfolio.env"
 restart = "always"
 wanted_by = ["default.target"]
 start = true

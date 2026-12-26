@@ -123,7 +123,7 @@ until the checks below pass.
 - `https://portfolio.example.com/up` shows a green page; the login page opens over HTTPS (padlock).
 - Log in, open Properties and Finance. Upload a document to see that Google Drive works.
 - Admin menu, AI agents: create a token and connect your assistant to `https://portfolio.example.com/mcp` (README, section AI agent interface).
-- Logs: `sudo journalctl _SYSTEMD_USER_UNIT=dev.mise.estate-portfolio.service -f` (app), `/var/log/nginx/error.log` (web server).
+- Logs: as the rails-app user (`sudo -iu rails-app`): `journalctl --user -u dev.mise.estate-portfolio.service -f` (app; if empty, see the troubleshooting note below), `/var/log/nginx/error.log` (web server).
 
 ## 7. Backups
 
@@ -145,6 +145,13 @@ storage), because a dump on the same disk does not survive losing the server. Te
 - Bad release: `deploy/push.sh rails-app@YOUR_SERVER_IP release-2026-12-25` redeploys an earlier tag (or branch); if a migration changed data, restore the pre-release dump from `/var/backups/estate-portfolio/`.
 - Rails console: `ssh rails-app@YOUR_SERVER_IP "bash -lc 'export PATH=\$HOME/.local/share/mise/shims:\$PATH; cd /srv/estate-portfolio && set -a && . /etc/rails-apps/estate-portfolio.env && set +a && bin/rails console'"`.
 - Test without HTTPS on the server itself: set `FORCE_SSL=false` in the env file and restart; remove it afterwards.
+
+## Troubleshooting: the service does not start
+
+As the rails-app user (`sudo -iu rails-app`): `systemctl --user status dev.mise.estate-portfolio.service`, then run it in the foreground
+to see the error: `cd /srv/estate-portfolio && set -a && . /etc/rails-apps/estate-portfolio.env && set +a && mise exec -- bundle exec puma -C config/puma.rb`.
+If the journal stays empty, Debian keeps it in memory: `sudo mkdir -p /var/log/journal && sudo systemctl restart systemd-journald`,
+or read it with `sudo journalctl _UID=$(id -u rails-app) -e`.
 
 ## Notes
 
