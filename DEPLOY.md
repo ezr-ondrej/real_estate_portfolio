@@ -71,11 +71,11 @@ sudo -u rails-app git clone git@github-estate:YOUR_USER/YOUR_REPO.git /srv/estat
 Use the group nginx runs as (`www-data` on Debian) so nginx can reach the socket:
 
 ```bash
-echo 'd /run/real_estate 0750 rails-app www-data -' > /etc/tmpfiles.d/real-estate.conf
-systemd-tmpfiles --create /etc/tmpfiles.d/real-estate.conf
+echo 'd /run/estate-portfolio 0750 rails-app www-data -' > /etc/tmpfiles.d/estate-portfolio.conf
+systemd-tmpfiles --create /etc/tmpfiles.d/estate-portfolio.conf
 ```
 
-In `config/puma.rb` the bind can carry the permissions: `bind "unix:///var/run/real_estate/puma.sock?umask=0007"`
+In `config/puma.rb` the bind can carry the permissions: `bind "unix:///var/run/estate-portfolio/puma.sock?umask=0007"`
 (owner and group may connect, nobody else).
 
 ## 2. Database
