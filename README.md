@@ -23,7 +23,7 @@ Not yet built (later phases): contracts, reminders, rent, reporting, backups job
 
 ## First-time setup
 
-Requirements: Ruby 3.2+, PostgreSQL running locally, rsync.
+Requirements: Ruby 3.4 (see mise.toml), PostgreSQL running locally.
 
 ```bash
 cp .env.example .env     # then edit ADMIN_EMAIL / ADMIN_PASSWORD

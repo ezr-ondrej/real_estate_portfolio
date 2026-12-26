@@ -9,7 +9,7 @@ Replace `portfolio.example.com` with your host name and `YOUR_SERVER_IP` with th
 
 - Point a DNS **A record** of your host name to the server IP (HTTPS certificates need it).
 - nginx and certbot are already installed for your other sites (if certbot is missing: `apt install certbot python3-certbot-nginx`).
-- Ruby comes from mise: `mise.toml` and `.ruby-version` pin 3.2.11. Install mise for the `rails-app` user (step 1) and the
+- Ruby comes from mise: `mise.toml` and `.ruby-version` pin 3.4.13. Install mise for the `rails-app` user (step 1) and the
   release script installs the pinned Ruby for you.
 - The code must be committed and pushed to GitHub (`git push`); the server deploys what is on GitHub, not your working folder.
 - Make sure `bin/rails test` passes and `db/schema.rb` is up to date (it changes when you run `bin/rails db:migrate` locally).

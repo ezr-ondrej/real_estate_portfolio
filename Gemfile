@@ -19,6 +19,8 @@ gem "thruster", require: false
 
 # Login (has_secure_password)
 gem "bcrypt", "~> 3.1.7"
+# CSV bank statement import (csv left the default gems in Ruby 3.4)
+gem "csv"
 # Czech + English locale data (dates, numbers, validation messages, plural rules)
 gem "rails-i18n", "~> 8.0"
 # Google Drive document storage
