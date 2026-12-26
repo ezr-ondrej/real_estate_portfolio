@@ -31,7 +31,7 @@ module Mcp
            "Per property for a calendar year: advances you paid, real cost (supplier bills, estimated where not billed yet), tenant advances charged, issued settlement corrections and your net cost.",
            { year: { type: "integer", description: "Default: current year" }, property_id: { type: "integer" } } do |args|
         year = int(args, "year") || Date.current.year
-        range = Date.new(year, 1, 1)..[Date.new(year, 12, 31), Date.current].min
+        range = Date.new(year, 1, 1)..[ Date.new(year, 12, 31), Date.current ].min
         scope = UtilityCoverage.with_preloads(Property.order(:name))
         scope = scope.where(id: int(args, "property_id")) if args["property_id"]
         overviews = scope.map { |p| UtilityOverview.new(p, range) }.select(&:any?)
@@ -63,8 +63,8 @@ module Mcp
 
         RentChargeGenerator.sync(lease)
         result = SettlementCalculator.new(lease, from, to).call
-        lived_from = [from, lease.start_date].max
-        lived_to = [to, lease.end_date].compact.min
+        lived_from = [ from, lease.start_date ].max
+        lived_to = [ to, lease.end_date ].compact.min
         months = lived_to < lived_from ? 0 : ((lived_to - lived_from).to_i + 1) / 30.4375
 
         warnings = []

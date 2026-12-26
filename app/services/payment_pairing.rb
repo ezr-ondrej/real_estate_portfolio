@@ -54,7 +54,7 @@ class PaymentPairing
     return if account.blank?
     return if lease.payer_accounts.map { |a| PaymentMatcher.normalize_account(a) }.include?(PaymentMatcher.normalize_account(account))
 
-    lease.update!(tenant_account: (lease.payer_accounts + [account]).join(", "))
+    lease.update!(tenant_account: (lease.payer_accounts + [ account ]).join(", "))
   end
 
   def self.to_decimal(value)

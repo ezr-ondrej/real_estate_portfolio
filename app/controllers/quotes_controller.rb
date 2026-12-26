@@ -11,9 +11,9 @@ class QuotesController < ResourcesController
   end
   def field_defs
     [
-      [:project_id, :collection, Project.order(:name)], [:budget_line_id, :collection, BudgetLine.includes(:project).order(:project_id, :category)],
-      [:contractor_id, :collection, Party.order(:name)], [:description, :text],
-      [:amount, :number], [:vat_rate, :number], [:status, :enum], [:received_on, :date], [:valid_until, :date]
+      [ :project_id, :collection, Project.order(:name) ], [ :budget_line_id, :collection, BudgetLine.includes(:project).order(:project_id, :category) ],
+      [ :contractor_id, :collection, Party.order(:name) ], [ :description, :text ],
+      [ :amount, :number ], [ :vat_rate, :number ], [ :status, :enum ], [ :received_on, :date ], [ :valid_until, :date ]
     ]
   end
 end

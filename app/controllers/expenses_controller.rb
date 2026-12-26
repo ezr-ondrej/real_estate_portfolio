@@ -14,9 +14,9 @@ class ExpensesController < ResourcesController
   end
   def field_defs
     [
-      [:property_id, :collection, Property.order(:name)], [:unit_id, :collection, Unit.includes(:property).order(:name)],
-      [:category, :enum], [:incurred_on, :date], [:amount, :number], [:vat_rate, :number],
-      [:payee_id, :collection, Party.order(:name)], [:description, :text]
+      [ :property_id, :collection, Property.order(:name) ], [ :unit_id, :collection, Unit.includes(:property).order(:name) ],
+      [ :category, :enum ], [ :incurred_on, :date ], [ :amount, :number ], [ :vat_rate, :number ],
+      [ :payee_id, :collection, Party.order(:name) ], [ :description, :text ]
     ]
   end
 end

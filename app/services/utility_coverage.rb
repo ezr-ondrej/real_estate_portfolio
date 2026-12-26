@@ -20,7 +20,7 @@ class UtilityCoverage
 
   # Units shown as columns; a property without units is treated as a single whole-property column.
   def units = @units ||= property.units.sort_by(&:name)
-  def columns = units.empty? ? [nil] : units
+  def columns = units.empty? ? [ nil ] : units
   def single_column? = columns.size == 1
 
   def contracts = @contracts ||= property.utility_contracts.select { |c| c.active_on?(date) }

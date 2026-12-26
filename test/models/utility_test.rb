@@ -4,7 +4,7 @@ class UtilityTest < ActiveSupport::TestCase
   setup do
     Ruleset.create!(country: "CZ", name: "Czechia", currency: "CZK", default_locale: "cs")
     @property = Property.create!(name: "Main St 5", purchase_price: 5_000_000)
-    @supplier = Party.create!(name: "ČEZ", kind: "company", roles: ["other"])
+    @supplier = Party.create!(name: "ČEZ", kind: "company", roles: [ "other" ])
     @contract = UtilityContract.create!(property: @property, supplier: @supplier, service_type: "electricity",
                                         start_date: Date.new(2026, 1, 1), monthly_advance: 1_000)
   end
@@ -58,7 +58,7 @@ class UtilityTest < ActiveSupport::TestCase
   end
 
   test "overview nets tenants' service advances against the cost" do
-    tenant = Party.create!(name: "Jan Novák", roles: ["tenant"])
+    tenant = Party.create!(name: "Jan Novák", roles: [ "tenant" ])
     lease = Lease.create!(property: @property, tenant: tenant, start_date: Date.new(2026, 1, 1),
                           monthly_rent: 20_000, service_charges: 1_200, due_day: 5)
     RentChargeGenerator.sync(lease, Date.new(2026, 12, 31))

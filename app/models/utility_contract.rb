@@ -52,7 +52,7 @@ class UtilityContract < ApplicationRecord
   end
 
   def label = I18n.t("enums.utility_contract.service_type.#{service_type}", default: service_type.to_s.humanize)
-  def to_s = [label, supplier&.name, (unit&.name unless property&.apartment?)].compact.join(" – ")
+  def to_s = [ label, supplier&.name, (unit&.name unless property&.apartment?) ].compact.join(" – ")
 
   private
 

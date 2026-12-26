@@ -5,7 +5,7 @@ class LeaseTest < ActiveSupport::TestCase
     Ruleset.create!(country: "CZ", name: "Czechia", currency: "CZK", default_locale: "cs")
     @property = Property.create!(name: "Main St 5")
     @unit = Unit.create!(property: @property, name: "2A")
-    @tenant = Party.create!(name: "Jan Novák", roles: ["tenant"])
+    @tenant = Party.create!(name: "Jan Novák", roles: [ "tenant" ])
   end
 
   def lease(attrs = {})
@@ -17,7 +17,7 @@ class LeaseTest < ActiveSupport::TestCase
     l = lease
     RentChargeGenerator.sync(l, Date.new(2026, 3, 15))
     charges = l.rent_charges.order(:period_on)
-    assert_equal [Date.new(2026, 1, 1), Date.new(2026, 2, 1), Date.new(2026, 3, 1)], charges.map(&:period_on)
+    assert_equal [ Date.new(2026, 1, 1), Date.new(2026, 2, 1), Date.new(2026, 3, 1) ], charges.map(&:period_on)
     assert_equal Date.new(2026, 2, 5), charges.second.due_on
     assert_equal 23_000, charges.first.total
   end

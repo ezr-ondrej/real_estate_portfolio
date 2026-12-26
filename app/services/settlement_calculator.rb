@@ -61,7 +61,7 @@ class SettlementCalculator
       total = advance_lines.values.sum
       next if total.zero? || charge.service_amount.zero?
 
-      paid_for_services = [[charge.paid_total - charge.rent_amount, 0].max, charge.service_amount].min
+      paid_for_services = [ [ charge.paid_total - charge.rent_amount, 0 ].max, charge.service_amount ].min
       advance_lines.each do |service_type, amount|
         fraction = amount / total
         line = lines[key_for(service_type)]

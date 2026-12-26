@@ -56,7 +56,7 @@ class LoanSchedule
 
       terms = terms_for(month)
       interest = (balance * terms[:rate] / 100 / 12).round(2)
-      payment = [terms[:payment], balance + interest].min
+      payment = [ terms[:payment], balance + interest ].min
       principal = payment - interest
       balance = (balance - principal).round(2)
       balance = @loan.balance_confirmed.to_d if confirmed_month && month == confirmed_month

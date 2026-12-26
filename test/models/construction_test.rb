@@ -6,7 +6,7 @@ class ConstructionTest < ActiveSupport::TestCase
                     data: { "vat_rates" => { "standard" => 21, "reduced" => 12 } })
     @property = Property.create!(name: "Main St 5")
     @project = Project.create!(property: @property, name: "Kitchen renovation")
-    @contractor = Party.create!(name: "Builder s.r.o.", kind: "company", roles: ["contractor"])
+    @contractor = Party.create!(name: "Builder s.r.o.", kind: "company", roles: [ "contractor" ])
     @line = BudgetLine.create!(project: @project, category: "kitchen", planned_amount: 100_000)
   end
 
@@ -57,7 +57,7 @@ class ConstructionTest < ActiveSupport::TestCase
     Payment.create!(invoice: invoice, paid_on: Date.current, amount: 10_000)
 
     row = @project.budget_rows.first
-    assert_equal [100_000, 90_000, 40_000, 10_000], [row.planned, row.quoted, row.invoiced, row.paid]
+    assert_equal [ 100_000, 90_000, 40_000, 10_000 ], [ row.planned, row.quoted, row.invoiced, row.paid ]
     assert_equal 60_000, @project.remaining_budget
     assert_not @project.over_budget?
   end

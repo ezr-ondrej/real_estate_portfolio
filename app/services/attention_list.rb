@@ -20,7 +20,7 @@ class AttentionList
       overdue_rent, leases_ending, indexation_due, loan_fixations, missing_utilities, missing_bills,
       settlements_due, settlements_open, warranties, late_milestones, projects_over_budget, invoices_due,
       unmatched_bank, stale_valuations, reminders
-    ].flatten.sort_by { |item| [SEVERITIES.fetch(item.severity), item.due_on || FAR_FUTURE] }
+    ].flatten.sort_by { |item| [ SEVERITIES.fetch(item.severity), item.due_on || FAR_FUTURE ] }
   end
 
   private
@@ -63,7 +63,7 @@ class AttentionList
   end
 
   def loan_fixations
-    limit = today + [(horizon - today).to_i, 180].max
+    limit = today + [ (horizon - today).to_i, 180 ].max
     Loan.includes(:property).where.not(fixation_until: nil).select { |l| l.fixation_until <= limit && l.active?(today) }.map do |loan|
       severity = loan.fixation_until <= today + 90 ? "high" : "medium"
       item("loan_fixation_ending", severity, "Rate fixation of loan '#{loan.name}' (#{loan.property.name}) ends #{loan.fixation_until}; compare refinancing offers",
@@ -77,7 +77,7 @@ class AttentionList
       coverage = UtilityCoverage.new(property, today)
       next if coverage.complete?
 
-      names = coverage.missing.map { |c| [c.service, (c.unit&.name unless coverage.single_column?)].compact.join(" / ") }
+      names = coverage.missing.map { |c| [ c.service, (c.unit&.name unless coverage.single_column?) ].compact.join(" / ") }
       item("utility_missing", "high", "#{property.name}: no contract or tenant arrangement for #{names.join(', ')}",
            property: property, subject: property, missing: names)
     end
@@ -145,7 +145,7 @@ class AttentionList
     count = BankTransaction.where(status: "unmatched").where("amount > 0").count
     return [] if count.zero?
 
-    [item("bank_unmatched", "medium", "#{count} incoming bank payment(s) are not matched to any lease", count: count)]
+    [ item("bank_unmatched", "medium", "#{count} incoming bank payment(s) are not matched to any lease", count: count) ]
   end
 
   def stale_valuations

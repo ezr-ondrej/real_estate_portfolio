@@ -7,8 +7,8 @@ class OwnershipsController < ResourcesController
   def new_defaults = params.permit(:property_id, :owner_id).to_h.merge(share_percent: 100)
   def field_defs
     [
-      [:property_id, :collection, Property.order(:name)], [:owner_id, :collection, Owner.order(:name)],
-      [:share_percent, :number], [:valid_from, :date], [:valid_to, :date]
+      [ :property_id, :collection, Property.order(:name) ], [ :owner_id, :collection, Owner.order(:name) ],
+      [ :share_percent, :number ], [ :valid_from, :date ], [ :valid_to, :date ]
     ]
   end
 

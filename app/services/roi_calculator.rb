@@ -75,10 +75,10 @@ class RoiCalculator
   # --- Loans and cashflow ---------------------------------------------------
   def loans = @loans ||= property.loans.to_a
   def levered? = loans.any?
-  def schedules = @schedules ||= loans.to_h { |loan| [loan, loan.schedule] }
+  def schedules = @schedules ||= loans.to_h { |loan| [ loan, loan.schedule ] }
 
   def ttm_debt_rows
-    schedules.values.flat_map { |schedule| schedule.rows_between(ttm_range.begin, [ttm_range.end, today].min) }
+    schedules.values.flat_map { |schedule| schedule.rows_between(ttm_range.begin, [ ttm_range.end, today ].min) }
   end
 
   def ttm_debt_service = ttm_debt_rows.sum(&:payment)
@@ -89,7 +89,7 @@ class RoiCalculator
   def monthly_debt_service = loans.sum(&:current_payment)
   def loan_balance = schedules.values.sum { |schedule| schedule.balance_on(today) }
   def loans_principal = loans.sum(&:principal)
-  def equity_invested = [invested - loans_principal, 0].max
+  def equity_invested = [ invested - loans_principal, 0 ].max
 
   # Cashflow before tax and capital expenses: what is left after operating costs and the mortgage.
   def ttm_cashflow = ttm_noi - ttm_debt_service
@@ -221,7 +221,7 @@ class RoiCalculator
 
   # Utilities after tenants' service-charge advances (0 when no utility contracts are tracked).
   def utility_net_cost(range)
-    memo([:utility_net_cost, range]) do
+    memo([ :utility_net_cost, range ]) do
       overview = UtilityOverview.new(property, range)
       overview.any? ? overview.net_owner_cost : 0
     end

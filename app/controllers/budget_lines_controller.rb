@@ -6,8 +6,8 @@ class BudgetLinesController < ResourcesController
   def new_defaults = params.permit(:project_id).to_h
   def field_defs
     [
-      [:project_id, :collection, Project.order(:name)], [:category, :enum],
-      [:description, :text], [:planned_amount, :number]
+      [ :project_id, :collection, Project.order(:name) ], [ :category, :enum ],
+      [ :description, :text ], [ :planned_amount, :number ]
     ]
   end
 

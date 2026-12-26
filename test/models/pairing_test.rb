@@ -4,7 +4,7 @@ class PairingTest < ActiveSupport::TestCase
   setup do
     Ruleset.create!(country: "CZ", name: "Czechia", currency: "CZK", default_locale: "cs")
     property = Property.create!(name: "Main St 5")
-    @tenant = Party.create!(name: "Jan Novák", roles: ["tenant"])
+    @tenant = Party.create!(name: "Jan Novák", roles: [ "tenant" ])
     @lease = Lease.create!(property: property, tenant: @tenant, start_date: Date.new(2026, 1, 1),
                            monthly_rent: 20_000, service_charges: 3_000, due_day: 5, variable_symbol: "555")
     RentChargeGenerator.sync(@lease, Date.new(2026, 3, 20))
@@ -60,7 +60,7 @@ class PairingTest < ActiveSupport::TestCase
   test "remembering the account makes the next payment pair automatically" do
     t = txn("r1", 23_000, variable_symbol: "000", counterparty_account: "42/0300")
     PaymentPairing.pair(transaction: t, lease: @lease, amounts: { @jan => 23_000 }, remember_account: true)
-    assert_equal ["42/0300"], @lease.reload.payer_accounts
+    assert_equal [ "42/0300" ], @lease.reload.payer_accounts
 
     next_payment = txn("r2", 23_000, variable_symbol: "wrong", counterparty_account: "0042/0300")
     PaymentMatcher.call(next_payment)
@@ -118,11 +118,11 @@ class PairingTest < ActiveSupport::TestCase
     old = txn("g4", 1_000, booked_on: Date.new(2025, 11, 3))
     late = txn("g5", 1_000, booked_on: Date.new(2026, 6, 1))
 
-    groups = @mar.group_candidates([late, following, due_month, old, feb_payment])
+    groups = @mar.group_candidates([ late, following, due_month, old, feb_payment ])
     assert_equal %i[near following rest], groups.keys
-    assert_equal [feb_payment, due_month], groups[:near]
-    assert_equal [following], groups[:following]
-    assert_equal [late, old], groups[:rest] # newest first
+    assert_equal [ feb_payment, due_month ], groups[:near]
+    assert_equal [ following ], groups[:following]
+    assert_equal [ late, old ], groups[:rest] # newest first
   end
 
   test "unpair clears the manual flag so the payment can be matched automatically again" do

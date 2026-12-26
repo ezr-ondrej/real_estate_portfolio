@@ -9,7 +9,7 @@ module ApplicationHelper
   end
 
   def enum_options(model, attr)
-    model::ENUMS.fetch(attr.to_sym).map { |value| [enum_label(model, attr, value), value] }
+    model::ENUMS.fetch(attr.to_sym).map { |value| [ enum_label(model, attr, value), value ] }
   end
 
   def enum_attribute?(record, attr)
@@ -20,7 +20,7 @@ module ApplicationHelper
   def display_value(record, attr)
     value = record.public_send(attr)
     return t("common.none") if value.nil? || value == "" || value == []
-    return t(value ? "common.bool_true" : "common.bool_false") if [true, false].include?(value)
+    return t(value ? "common.bool_true" : "common.bool_false") if [ true, false ].include?(value)
 
     if attr.to_s.end_with?("_id")
       record.public_send(attr.to_s.delete_suffix("_id")).to_s
@@ -68,12 +68,12 @@ module ApplicationHelper
 
   # CSS position of a milestone bar inside the timeline [min, max].
   def gantt_style(milestone, min, max)
-    span = [(max - min).to_f, 1].max
+    span = [ (max - min).to_f, 1 ].max
     start = milestone.planned_start || milestone.planned_end
-    finish = [milestone.planned_end, milestone.actual_end].compact.max || start
+    finish = [ milestone.planned_end, milestone.actual_end ].compact.max || start
     left = ((start - min).to_f / span * 100).clamp(0, 100)
-    width = [((finish - start).to_f / span * 100), 1.5].max
-    "left: #{left.round(2)}%; width: #{[width, 100 - left].min.round(2)}%;"
+    width = [ ((finish - start).to_f / span * 100), 1.5 ].max
+    "left: #{left.round(2)}%; width: #{[ width, 100 - left ].min.round(2)}%;"
   end
 
   def pct(ratio)

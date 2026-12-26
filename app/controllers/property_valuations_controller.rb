@@ -7,8 +7,8 @@ class PropertyValuationsController < ResourcesController
   def new_defaults = params.permit(:property_id).to_h.merge(valued_on: Date.current)
   def field_defs
     [
-      [:property_id, :collection, Property.order(:name)], [:valued_on, :date],
-      [:value, :number], [:source, :enum], [:note, :text]
+      [ :property_id, :collection, Property.order(:name) ], [ :valued_on, :date ],
+      [ :value, :number ], [ :source, :enum ], [ :note, :text ]
     ]
   end
 

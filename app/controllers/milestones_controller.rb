@@ -6,9 +6,9 @@ class MilestonesController < ResourcesController
   def new_defaults = params.permit(:project_id).to_h
   def field_defs
     [
-      [:project_id, :collection, Project.order(:name)], [:name, :text],
-      [:planned_start, :date], [:planned_end, :date], [:actual_end, :date], [:status, :enum],
-      [:depends_on_id, :collection, Milestone.includes(:project).order(:name)], [:notes, :textarea]
+      [ :project_id, :collection, Project.order(:name) ], [ :name, :text ],
+      [ :planned_start, :date ], [ :planned_end, :date ], [ :actual_end, :date ], [ :status, :enum ],
+      [ :depends_on_id, :collection, Milestone.includes(:project).order(:name) ], [ :notes, :textarea ]
     ]
   end
 

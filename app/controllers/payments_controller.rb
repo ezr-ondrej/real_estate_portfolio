@@ -8,8 +8,8 @@ class PaymentsController < ResourcesController
     { invoice_id: invoice&.id, paid_on: Date.current, amount: invoice&.payable_now }.compact
   end
   def field_defs
-    [[:invoice_id, :collection, Invoice.includes(:project, :contractor).order(created_at: :desc)],
-     [:paid_on, :date], [:amount, :number], [:note, :text]]
+    [ [ :invoice_id, :collection, Invoice.includes(:project, :contractor).order(created_at: :desc) ],
+     [ :paid_on, :date ], [ :amount, :number ], [ :note, :text ] ]
   end
 
   def after_save_path = invoice_path(@record.invoice_id)

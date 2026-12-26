@@ -7,8 +7,8 @@ class UtilityArrangementsController < ResourcesController
   def new_defaults = params.permit(:property_id, :unit_id, :service_type, :handled_by).to_h
   def field_defs
     [
-      [:property_id, :collection, Property.order(:name)], [:unit_id, :collection, Unit.includes(:property).order(:name)],
-      [:service_type, :enum], [:handled_by, :enum], [:note, :text]
+      [ :property_id, :collection, Property.order(:name) ], [ :unit_id, :collection, Unit.includes(:property).order(:name) ],
+      [ :service_type, :enum ], [ :handled_by, :enum ], [ :note, :text ]
     ]
   end
 

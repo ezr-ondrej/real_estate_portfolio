@@ -6,12 +6,12 @@ module Mcp
         description: "Go through everything that needs attention and propose next steps.", arguments: [] },
       { name: "yearly_utility_settlement", title: "Yearly utility settlement for tenants",
         description: "Prepare the yearly utility settlement drafts for the tenants and explain the results.",
-        arguments: [{ name: "year", description: "Year to settle, e.g. 2026", required: true },
-                    { name: "lease_id", description: "Only this lease (optional)", required: false }] },
+        arguments: [ { name: "year", description: "Year to settle, e.g. 2026", required: true },
+                    { name: "lease_id", description: "Only this lease (optional)", required: false } ] },
       { name: "renovation_plan", title: "Plan a renovation",
         description: "Draft a construction project with budget lines and milestones.",
-        arguments: [{ name: "property_id", description: "Property id", required: true },
-                    { name: "goal", description: "What should be done", required: true }] }
+        arguments: [ { name: "property_id", description: "Property id", required: true },
+                    { name: "goal", description: "What should be done", required: true } ] }
     ].freeze
 
     def self.get(name, args)
@@ -35,7 +35,7 @@ module Mcp
           raise ToolError, "Unknown prompt '#{name}'"
         end
       { description: LIST.find { |p| p[:name] == name }[:description],
-        messages: [{ role: "user", content: { type: "text", text: text } }] }
+        messages: [ { role: "user", content: { type: "text", text: text } } ] }
     end
   end
 end

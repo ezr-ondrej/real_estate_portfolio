@@ -12,8 +12,8 @@ class UnitsController < ResourcesController
 
   def field_defs
     [
-      [:property_id, :collection, Property.order(:name)], [:name, :text], [:status, :enum],
-      [:area_m2, :number], [:rooms, :number], [:notes, :textarea]
+      [ :property_id, :collection, Property.order(:name) ], [ :name, :text ], [ :status, :enum ],
+      [ :area_m2, :number ], [ :rooms, :number ], [ :notes, :textarea ]
     ]
   end
 end

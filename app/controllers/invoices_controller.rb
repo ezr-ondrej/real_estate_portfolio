@@ -11,10 +11,10 @@ class InvoicesController < ResourcesController
   end
   def field_defs
     [
-      [:project_id, :collection, Project.order(:name)], [:budget_line_id, :collection, BudgetLine.includes(:project).order(:project_id, :category)],
-      [:contractor_id, :collection, Party.order(:name)], [:invoice_number, :text],
-      [:issue_date, :date], [:due_date, :date], [:amount, :number], [:vat_rate, :number],
-      [:retention_amount, :number], [:notes, :textarea]
+      [ :project_id, :collection, Project.order(:name) ], [ :budget_line_id, :collection, BudgetLine.includes(:project).order(:project_id, :category) ],
+      [ :contractor_id, :collection, Party.order(:name) ], [ :invoice_number, :text ],
+      [ :issue_date, :date ], [ :due_date, :date ], [ :amount, :number ], [ :vat_rate, :number ],
+      [ :retention_amount, :number ], [ :notes, :textarea ]
     ]
   end
 end

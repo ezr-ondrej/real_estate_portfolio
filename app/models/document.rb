@@ -25,24 +25,24 @@ class Document < ApplicationRecord
   # Folder names below the Drive root, e.g. ["Properties", "Main St 5"].
   def folder_path
     case documentable
-    when Property then ["Properties", documentable.name]
-    when Unit then ["Properties", documentable.property.name, "Units", documentable.name]
-    when Party then ["Parties", documentable.name]
-    when Owner then ["Owners", documentable.name]
+    when Property then [ "Properties", documentable.name ]
+    when Unit then [ "Properties", documentable.property.name, "Units", documentable.name ]
+    when Party then [ "Parties", documentable.name ]
+    when Owner then [ "Owners", documentable.name ]
     when Project then project_folder(documentable)
-    when Quote then project_folder(documentable.project) + ["Quotes"]
-    when Invoice then project_folder(documentable.project) + ["Invoices"]
-    when Lease then ["Properties", documentable.property.name, "Leases", documentable.tenant.name]
+    when Quote then project_folder(documentable.project) + [ "Quotes" ]
+    when Invoice then project_folder(documentable.project) + [ "Invoices" ]
+    when Lease then [ "Properties", documentable.property.name, "Leases", documentable.tenant.name ]
     when UtilityContract then utility_folder(documentable)
-    when UtilityBill then utility_folder(documentable.utility_contract) + ["Bills"]
-    when Loan then ["Properties", documentable.property.name, "Loans", documentable.name]
-    when Expense then ["Properties", documentable.property.name, "Expenses"]
-    else ["Other"]
+    when UtilityBill then utility_folder(documentable.utility_contract) + [ "Bills" ]
+    when Loan then [ "Properties", documentable.property.name, "Loans", documentable.name ]
+    when Expense then [ "Properties", documentable.property.name, "Expenses" ]
+    else [ "Other" ]
     end
   end
 
-  def project_folder(project) = ["Projects", project.property.name, project.name]
-  def utility_folder(contract) = ["Properties", contract.property.name, "Utilities", "#{contract.label} - #{contract.supplier.name}"]
+  def project_folder(project) = [ "Projects", project.property.name, project.name ]
+  def utility_folder(contract) = [ "Properties", contract.property.name, "Utilities", "#{contract.label} - #{contract.supplier.name}" ]
   private :project_folder, :utility_folder
 
   # Stores the uploaded file (Drive if configured, else local disk) and fills metadata.

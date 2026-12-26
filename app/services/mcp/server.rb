@@ -98,7 +98,7 @@ module Mcp
       text = JSON.pretty_generate(output.as_json)
       return failure("Result is too large (#{text.bytesize} bytes). Narrow the query with filters or a smaller limit.") if text.bytesize > MAX_RESULT_BYTES
 
-      { content: [{ type: "text", text: text }], isError: false }
+      { content: [ { type: "text", text: text } ], isError: false }
     rescue RpcError
       raise # protocol errors (unknown tool, bad arguments) are answered as JSON-RPC errors
     rescue ToolError => e
@@ -110,7 +110,7 @@ module Mcp
       failure("Internal error while running #{params['name']}.")
     end
 
-    def failure(message) = { content: [{ type: "text", text: message }], isError: true }
+    def failure(message) = { content: [ { type: "text", text: message } ], isError: true }
     def error(id, code, message) = { jsonrpc: "2.0", id: id, error: { code: code, message: message } }
   end
 end

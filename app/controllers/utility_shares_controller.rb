@@ -6,8 +6,8 @@ class UtilitySharesController < ResourcesController
   def new_defaults = params.permit(:utility_contract_id).to_h
   def field_defs
     [
-      [:utility_contract_id, :collection, UtilityContract.includes(:supplier).order(:service_type)],
-      [:unit_id, :collection, Unit.includes(:property).order(:name)], [:share_percent, :number]
+      [ :utility_contract_id, :collection, UtilityContract.includes(:supplier).order(:service_type) ],
+      [ :unit_id, :collection, Unit.includes(:property).order(:name) ], [ :share_percent, :number ]
     ]
   end
 

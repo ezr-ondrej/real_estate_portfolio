@@ -6,8 +6,8 @@ class UtilityConsumptionsController < ResourcesController
   def new_defaults = params.permit(:utility_bill_id).to_h
   def field_defs
     [
-      [:utility_bill_id, :collection, UtilityBill.includes(utility_contract: :supplier).order(period_end: :desc)],
-      [:unit_id, :collection, Unit.includes(:property).order(:name)], [:quantity, :number]
+      [ :utility_bill_id, :collection, UtilityBill.includes(utility_contract: :supplier).order(period_end: :desc) ],
+      [ :unit_id, :collection, Unit.includes(:property).order(:name) ], [ :quantity, :number ]
     ]
   end
 

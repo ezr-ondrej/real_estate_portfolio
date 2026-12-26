@@ -6,7 +6,7 @@ class ValuationTest < ActiveSupport::TestCase
   setup do
     Ruleset.create!(country: "CZ", name: "Czechia", currency: "CZK", default_locale: "cs")
     @property = Property.create!(name: "Main St 5", purchase_price: 5_000_000, purchase_date: Date.new(2024, 6, 1))
-    tenant = Party.create!(name: "Jan Novák", roles: ["tenant"])
+    tenant = Party.create!(name: "Jan Novák", roles: [ "tenant" ])
     lease = Lease.create!(property: @property, tenant: tenant, start_date: Date.new(2026, 1, 1), monthly_rent: 30_000, due_day: 5)
     RentChargeGenerator.sync(lease, TODAY)
   end
@@ -75,7 +75,7 @@ class ValuationTest < ActiveSupport::TestCase
   test "portfolio totals sum only valued properties" do
     other = Property.create!(name: "Second", purchase_price: 1_000_000)
     value(Date.new(2026, 6, 1), 5_500_000)
-    totals = PortfolioFinance.new([@property.reload, other].map { |p| RoiCalculator.new(p, TODAY) }).totals.first
+    totals = PortfolioFinance.new([ @property.reload, other ].map { |p| RoiCalculator.new(p, TODAY) }).totals.first
     assert_equal 5_500_000, totals.value
     assert_equal 1, totals.valued_count
     assert_equal 2, totals.property_count

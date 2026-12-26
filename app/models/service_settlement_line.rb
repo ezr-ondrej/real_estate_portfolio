@@ -1,7 +1,7 @@
 class ServiceSettlementLine < ApplicationRecord
   include Auditable
 
-  ENUMS = { service_type: UtilityContract::SERVICE_TYPES + ["all"] }.freeze
+  ENUMS = { service_type: UtilityContract::SERVICE_TYPES + [ "all" ] }.freeze
 
   belongs_to :service_settlement
 

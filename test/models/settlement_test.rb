@@ -5,7 +5,7 @@ class SettlementTest < ActiveSupport::TestCase
 
   setup do
     Ruleset.create!(country: "CZ", name: "Czechia", currency: "CZK", default_locale: "cs")
-    @supplier = Party.create!(name: "Dodavatel", kind: "company", roles: ["other"])
+    @supplier = Party.create!(name: "Dodavatel", kind: "company", roles: [ "other" ])
     @house = Property.create!(name: "House", property_type: "house")
     @unit_a = Unit.create!(property: @house, name: "A", area_m2: 60)
     @unit_b = Unit.create!(property: @house, name: "B", area_m2: 40)
@@ -14,7 +14,7 @@ class SettlementTest < ActiveSupport::TestCase
   end
 
   def lease(unit, name, attrs = {})
-    tenant = Party.create!(name: name, roles: ["tenant"])
+    tenant = Party.create!(name: name, roles: [ "tenant" ])
     Lease.create!({ property: unit.property, unit: unit, tenant: tenant, start_date: Date.new(2026, 1, 1),
                     monthly_rent: 20_000, due_day: 5 }.merge(attrs))
   end
@@ -161,7 +161,7 @@ class SettlementTest < ActiveSupport::TestCase
 
   test "settlement lifecycle, overlap check and effect on your utility cost" do
     flat = Property.create!(name: "Flat", property_type: "apartment")
-    tenant = Party.create!(name: "Eva", roles: ["tenant"])
+    tenant = Party.create!(name: "Eva", roles: [ "tenant" ])
     flat_lease = Lease.create!(property: flat, tenant: tenant, start_date: YEAR.begin, monthly_rent: 10_000,
                                service_charges: 800, due_day: 5)
     flat_contract = UtilityContract.create!(property: flat, supplier: @supplier, service_type: "electricity",

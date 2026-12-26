@@ -24,7 +24,7 @@ class BankTransaction < ApplicationRecord
       due = charge.outstanding
       next unless due.positive? && remaining.positive?
 
-      take = [due, remaining].min
+      take = [ due, remaining ].min
       result[charge] = take
       remaining -= take
     end

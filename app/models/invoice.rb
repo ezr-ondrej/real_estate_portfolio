@@ -22,7 +22,7 @@ class Invoice < ApplicationRecord
   def paid_total = payments.sum(&:amount)
   def outstanding = amount - paid_total
   # What can be paid now: everything except the retention (holdback).
-  def payable_now = [amount - retention_amount - paid_total, 0].max
+  def payable_now = [ amount - retention_amount - paid_total, 0 ].max
 
   def payment_status(today = Date.current)
     paid = paid_total

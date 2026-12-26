@@ -46,14 +46,14 @@ class ServiceSettlementsController < ResourcesController
   def new_defaults
     lease = Lease.find_by(id: params[:lease_id])
     year = Date.current.year - 1
-    from = [Date.new(year, 1, 1), lease&.start_date].compact.max
-    to = [Date.new(year, 12, 31), lease&.end_date].compact.min
+    from = [ Date.new(year, 1, 1), lease&.start_date ].compact.max
+    to = [ Date.new(year, 12, 31), lease&.end_date ].compact.min
     { lease_id: lease&.id, period_start: from, period_end: to }.compact
   end
   def field_defs
     [
-      [:lease_id, :collection, Lease.includes(:tenant, :property, :unit).order(start_date: :desc)],
-      [:period_start, :date], [:period_end, :date], [:notes, :textarea]
+      [ :lease_id, :collection, Lease.includes(:tenant, :property, :unit).order(start_date: :desc) ],
+      [ :period_start, :date ], [ :period_end, :date ], [ :notes, :textarea ]
     ]
   end
 

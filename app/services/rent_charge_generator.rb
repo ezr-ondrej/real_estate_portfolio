@@ -34,7 +34,7 @@ class RentChargeGenerator
   private
 
   def first_period = @lease.start_date.beginning_of_month
-  def last_period = [@lease.end_date, @through].compact.min.beginning_of_month
+  def last_period = [ @lease.end_date, @through ].compact.min.beginning_of_month
 
   def periods
     result = []
@@ -51,13 +51,13 @@ class RentChargeGenerator
     return if charge.persisted? && charge.rent_payments.exists?
 
     month_end = period.end_of_month
-    from = [@lease.start_date, period].max
-    to = [@lease.end_date || month_end, month_end].min
+    from = [ @lease.start_date, period ].max
+    to = [ @lease.end_date || month_end, month_end ].min
     factor = BigDecimal((to - from).to_i + 1) / month_end.day # pro-rata for partial months
 
     charge.rent_amount = (@lease.rent_on(period) * factor).round(2)
     charge.service_amount = (@lease.service_amount_on(period) * factor).round(2)
-    charge.due_on = Date.new(period.year, period.month, [@lease.due_day, month_end.day].min)
+    charge.due_on = Date.new(period.year, period.month, [ @lease.due_day, month_end.day ].min)
     charge.save! if charge.new_record? || charge.changed?
   end
 

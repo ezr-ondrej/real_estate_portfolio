@@ -6,10 +6,10 @@ class RoiAssumptionsController < ResourcesController
   def new_defaults = params.permit(:property_id).to_h
   def field_defs
     [
-      [:property_id, :collection, Property.order(:name)],
-      [:expected_monthly_rent, :number], [:occupancy_pct, :number], [:expected_annual_expenses, :number],
-      [:rent_growth_pct, :number], [:expense_growth_pct, :number], [:appreciation_pct, :number],
-      [:selling_cost_pct, :number], [:horizon_years, :number]
+      [ :property_id, :collection, Property.order(:name) ],
+      [ :expected_monthly_rent, :number ], [ :occupancy_pct, :number ], [ :expected_annual_expenses, :number ],
+      [ :rent_growth_pct, :number ], [ :expense_growth_pct, :number ], [ :appreciation_pct, :number ],
+      [ :selling_cost_pct, :number ], [ :horizon_years, :number ]
     ]
   end
 

@@ -55,7 +55,7 @@ module Mcp
            required: %w[lease_id period_start period_end], write: true do |args|
         lease = find!(Lease, int(args, "lease_id", required: true))
         RentChargeGenerator.sync(lease)
-        note = [args["notes"].presence, "Drafted by agent \"#{token.name}\" on #{Date.current}."].compact.join("\n")
+        note = [ args["notes"].presence, "Drafted by agent \"#{token.name}\" on #{Date.current}." ].compact.join("\n")
         settlement = lease.settlements.create!(
           period_start: date_arg(args, "period_start", required: true), period_end: date_arg(args, "period_end", required: true),
           status: "draft", notes: note
@@ -83,7 +83,7 @@ module Mcp
         raise ToolError, "At most 60 budget lines and 60 milestones per call" if lines.size > 60 || stones.size > 60
         raise ToolError, "budget_lines and milestones must be objects" unless (lines + stones).all?(Hash)
 
-        note = [args["notes"].presence, "Drafted by agent \"#{token.name}\" on #{Date.current}. Review before starting."].compact.join("\n\n")
+        note = [ args["notes"].presence, "Drafted by agent \"#{token.name}\" on #{Date.current}. Review before starting." ].compact.join("\n\n")
         project = Project.create!(property: property, unit_id: int(args, "unit_id"), name: need(args, "name").to_s.first(200),
                                   scope: args["scope"], start_date: date_arg(args, "start_date"),
                                   target_end_date: date_arg(args, "target_end_date"), status: "planned", notes: note)

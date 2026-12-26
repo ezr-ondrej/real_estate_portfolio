@@ -12,6 +12,6 @@ class RemindersController < ResourcesController
   def columns = %i[title due_on status property_id]
   def new_defaults = params.permit(:property_id, :due_on).to_h
   def field_defs
-    [[:title, :text], [:due_on, :date], [:property_id, :collection, Property.order(:name)], [:status, :enum], [:body, :textarea]]
+    [ [ :title, :text ], [ :due_on, :date ], [ :property_id, :collection, Property.order(:name) ], [ :status, :enum ], [ :body, :textarea ] ]
   end
 end

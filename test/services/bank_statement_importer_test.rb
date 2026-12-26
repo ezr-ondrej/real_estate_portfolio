@@ -12,7 +12,7 @@ class BankStatementImporterTest < ActiveSupport::TestCase
   setup do
     Ruleset.create!(country: "CZ", name: "Czechia", currency: "CZK", default_locale: "cs")
     property = Property.create!(name: "Main St 5")
-    tenant = Party.create!(name: "Jan Novák", roles: ["tenant"])
+    tenant = Party.create!(name: "Jan Novák", roles: [ "tenant" ])
     @lease = Lease.create!(property: property, tenant: tenant, start_date: Date.new(2026, 3, 1),
                            monthly_rent: 20_000, service_charges: 3_000, due_day: 5, variable_symbol: "12345")
     RentChargeGenerator.sync(@lease, Date.new(2026, 3, 20))
@@ -21,7 +21,7 @@ class BankStatementImporterTest < ActiveSupport::TestCase
   test "imports incoming payments, skips outgoing and matches to the lease" do
     result = BankStatementImporter.new(CSV_TEXT).call
     assert result.ok?
-    assert_equal [2, 1, 1, 1], [result.created, result.outgoing, result.matched, result.unmatched]
+    assert_equal [ 2, 1, 1, 1 ], [ result.created, result.outgoing, result.matched, result.unmatched ]
     paid = RentCharge.find_by(lease: @lease, period_on: Date.new(2026, 3, 1))
     assert_equal 23_000, paid.paid_total
     assert_equal "paid", paid.status(Date.new(2026, 3, 20))

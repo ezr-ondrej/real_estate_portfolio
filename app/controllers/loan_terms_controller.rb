@@ -9,8 +9,8 @@ class LoanTermsController < ResourcesController
   end
   def field_defs
     [
-      [:loan_id, :collection, Loan.order(:name)], [:effective_on, :date],
-      [:interest_rate, :number], [:monthly_payment, :number], [:note, :text]
+      [ :loan_id, :collection, Loan.order(:name) ], [ :effective_on, :date ],
+      [ :interest_rate, :number ], [ :monthly_payment, :number ], [ :note, :text ]
     ]
   end
 

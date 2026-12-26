@@ -3,7 +3,7 @@ require "test_helper"
 class UtilityCoverageTest < ActiveSupport::TestCase
   setup do
     Ruleset.create!(country: "CZ", name: "Czechia", currency: "CZK", default_locale: "cs")
-    @supplier = Party.create!(name: "Dodavatel", kind: "company", roles: ["other"])
+    @supplier = Party.create!(name: "Dodavatel", kind: "company", roles: [ "other" ])
     @flat = Property.create!(name: "Flat", property_type: "apartment")
     @house = Property.create!(name: "House", property_type: "house")
     @a = Unit.create!(property: @house, name: "A")
@@ -80,17 +80,17 @@ class UtilityCoverageTest < ActiveSupport::TestCase
 
   test "all_missing lists only properties with gaps" do
     %w[electricity gas waste water_sewage].each { |s| contract(@flat, s) }
-    assert_equal [@house], UtilityCoverage.all_missing.map(&:property)
+    assert_equal [ @house ], UtilityCoverage.all_missing.map(&:property)
   end
 
   test "contracts of other service types are listed apart from the grid" do
     internet = contract(@flat, "internet_tv")
-    assert_equal [internet], UtilityCoverage.new(@flat).other_contracts
+    assert_equal [ internet ], UtilityCoverage.new(@flat).other_contracts
   end
 
   test "a tenant-handled service creates no settlement lines" do
     UtilityArrangement.create!(property: @flat, service_type: "electricity")
-    tenant = Party.create!(name: "T", roles: ["tenant"])
+    tenant = Party.create!(name: "T", roles: [ "tenant" ])
     lease = Lease.create!(property: @flat, tenant: tenant, start_date: Date.new(2026, 1, 1), monthly_rent: 10_000, due_day: 5)
     result = SettlementCalculator.new(lease, Date.new(2026, 1, 1), Date.new(2026, 12, 31)).call
     assert_empty result.lines

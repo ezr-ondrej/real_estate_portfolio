@@ -38,7 +38,7 @@ class UtilityCosts
           billed_days += shared_days
           billed_cost += bill.amount * shared_days / bill.days
         end
-        billed_days = [billed_days, days].min
+        billed_days = [ billed_days, days ].min
 
         advances += advance * days / days_in_month
         cost += billed_cost + advance * (days - billed_days) / days_in_month
@@ -56,8 +56,8 @@ class UtilityCosts
 
   # Intersection of two date ranges (end nil = open-ended), or nil.
   def overlap(start_a, end_a, start_b, end_b)
-    start = [start_a, start_b].max
-    finish = [end_a, end_b].compact.min
+    start = [ start_a, start_b ].max
+    finish = [ end_a, end_b ].compact.min
     start <= finish ? (start..finish) : nil
   end
 end

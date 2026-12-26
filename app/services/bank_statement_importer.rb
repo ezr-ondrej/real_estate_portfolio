@@ -14,15 +14,15 @@ class BankStatementImporter
   end
 
   ALIASES = {
-    date: ["datum provedeni", "datum zauctovani", "datum zaúčtování", "datum", "date", "booking date", "booked on"],
-    amount: ["castka v mene uctu", "castka", "částka", "amount", "objem"],
-    direction: ["smer uhrady", "smer", "direction", "typ pohybu"],
-    currency: ["mena uctu", "mena", "měna", "currency"],
-    counterparty_name: ["nazev protistrany", "nazev protiuctu", "protistrana", "counterparty name", "nazev uctu protistrany"],
-    counterparty_account: ["cislo uctu protistrany", "cislo protiuctu", "protiucet", "counterparty account"],
-    variable_symbol: ["variabilni symbol", "vs", "variable symbol"],
-    message: ["zprava pro prijemce", "zprava", "poznamka", "message", "note"],
-    reference: ["referencni cislo", "reference", "id transakce", "id pohybu", "transaction id"]
+    date: [ "datum provedeni", "datum zauctovani", "datum zaúčtování", "datum", "date", "booking date", "booked on" ],
+    amount: [ "castka v mene uctu", "castka", "částka", "amount", "objem" ],
+    direction: [ "smer uhrady", "smer", "direction", "typ pohybu" ],
+    currency: [ "mena uctu", "mena", "měna", "currency" ],
+    counterparty_name: [ "nazev protistrany", "nazev protiuctu", "protistrana", "counterparty name", "nazev uctu protistrany" ],
+    counterparty_account: [ "cislo uctu protistrany", "cislo protiuctu", "protiucet", "counterparty account" ],
+    variable_symbol: [ "variabilni symbol", "vs", "variable symbol" ],
+    message: [ "zprava pro prijemce", "zprava", "poznamka", "message", "note" ],
+    reference: [ "referencni cislo", "reference", "id transakce", "id pohybu", "transaction id" ]
   }.freeze
   REQUIRED = %i[date amount].freeze
   MAX_BYTES = 5 * 1024 * 1024
@@ -67,11 +67,11 @@ class BankStatementImporter
 
   def delimiter(text)
     first_line = text.lines.first.to_s
-    [";", "\t", ","].max_by { |d| first_line.count(d) }
+    [ ";", "\t", "," ].max_by { |d| first_line.count(d) }
   end
 
   def map_columns(headers)
-    normalized = headers.to_h { |h| [self.class.normalize(h), h] }
+    normalized = headers.to_h { |h| [ self.class.normalize(h), h ] }
     ALIASES.transform_values do |names|
       key = names.map { |n| self.class.normalize(n) }.find { |n| normalized.key?(n) }
       key && normalized[key]
@@ -102,7 +102,7 @@ class BankStatementImporter
         variable_symbol: value(row, columns[:variable_symbol]),
         message: value(row, columns[:message])
       }
-      fingerprint = [date, amount, attrs[:counterparty_account], attrs[:variable_symbol], attrs[:message]].join("|")
+      fingerprint = [ date, amount, attrs[:counterparty_account], attrs[:variable_symbol], attrs[:message] ].join("|")
       seen[fingerprint] += 1
       external_id = value(row, columns[:reference]) || Digest::SHA256.hexdigest("#{fingerprint}|#{seen[fingerprint]}")[0, 32]
 

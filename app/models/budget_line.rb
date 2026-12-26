@@ -16,7 +16,7 @@ class BudgetLine < ApplicationRecord
 
   def label
     name = I18n.t("enums.budget_line.category.#{category}", default: category.to_s.humanize)
-    [name, description.presence].compact.join(" – ")
+    [ name, description.presence ].compact.join(" – ")
   end
 
   def accepted_quotes_total = quotes.select { |q| q.status == "accepted" }.sum(&:amount)

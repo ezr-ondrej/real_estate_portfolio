@@ -56,7 +56,7 @@ class PaymentMatcher
       due = charge.outstanding
       next unless due.positive?
 
-      amount = [due, remaining].min
+      amount = [ due, remaining ].min
       RentPayment.create!(rent_charge: charge, bank_transaction: transaction, paid_on: transaction.booked_on,
                           amount: amount, source: "bank")
       remaining -= amount

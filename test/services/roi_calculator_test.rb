@@ -14,7 +14,7 @@ class RoiCalculatorTest < ActiveSupport::TestCase
 
   test "invested adds purchase price, construction invoices and capital improvements" do
     project = Project.create!(property: @property, name: "Reno")
-    contractor = Party.create!(name: "Builder", roles: ["contractor"])
+    contractor = Party.create!(name: "Builder", roles: [ "contractor" ])
     Invoice.create!(project: project, contractor: contractor, invoice_number: "1", amount: 500_000)
     Expense.create!(property: @property, category: "capital_improvement", incurred_on: TODAY, amount: 100_000)
     Expense.create!(property: @property, category: "repairs", incurred_on: TODAY, amount: 10_000)

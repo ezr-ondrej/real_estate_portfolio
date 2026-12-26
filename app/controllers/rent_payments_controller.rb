@@ -10,8 +10,8 @@ class RentPaymentsController < ResourcesController
   end
   def field_defs
     [
-      [:rent_charge_id, :collection, RentCharge.includes(lease: :tenant).order(due_on: :desc)],
-      [:paid_on, :date], [:amount, :number], [:note, :text]
+      [ :rent_charge_id, :collection, RentCharge.includes(lease: :tenant).order(due_on: :desc) ],
+      [ :paid_on, :date ], [ :amount, :number ], [ :note, :text ]
     ]
   end
 

@@ -4,7 +4,7 @@ class LoanTest < ActiveSupport::TestCase
   setup do
     Ruleset.create!(country: "CZ", name: "Czechia", currency: "CZK", default_locale: "cs")
     @property = Property.create!(name: "Main St 5", purchase_price: 5_000_000)
-    @tenant = Party.create!(name: "Jan Novák", roles: ["tenant"])
+    @tenant = Party.create!(name: "Jan Novák", roles: [ "tenant" ])
   end
 
   def loan(attrs = {})
@@ -24,7 +24,7 @@ class LoanTest < ActiveSupport::TestCase
   test "a zero-rate loan is repaid in equal steps and the last instalment is smaller" do
     l = loan(principal: 100_000, interest_rate: 0, monthly_payment: 30_000)
     payments = l.schedule.rows.map(&:payment)
-    assert_equal [30_000, 30_000, 30_000, 10_000], payments
+    assert_equal [ 30_000, 30_000, 30_000, 10_000 ], payments
     assert_equal 0, l.schedule.rows.last.balance
   end
 
@@ -110,7 +110,7 @@ class LoanTest < ActiveSupport::TestCase
     loan(start_date: Date.new(2025, 12, 15))
     Loan.create!(property: other, name: "M2", principal: 500_000, start_date: Date.new(2025, 12, 15),
                  interest_rate: 0, monthly_payment: 10_000)
-    calcs = [@property, other].map { |p| RoiCalculator.new(p.reload, Date.new(2026, 12, 31)) }
+    calcs = [ @property, other ].map { |p| RoiCalculator.new(p.reload, Date.new(2026, 12, 31)) }
     totals = PortfolioFinance.new(calcs).totals
     assert_equal 1, totals.size
     assert_equal "CZK", totals.first.currency

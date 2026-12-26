@@ -49,8 +49,8 @@ class ServiceSettlement < ApplicationRecord
 
   # Months of the period the tenant actually lived there, used for suggesting new monthly advances.
   def months_covered
-    from = [period_start, lease.start_date].max
-    to = [period_end, lease.end_date].compact.min
+    from = [ period_start, lease.start_date ].max
+    to = [ period_end, lease.end_date ].compact.min
     return 0 if to < from
 
     ((to - from).to_i + 1) / 30.4375

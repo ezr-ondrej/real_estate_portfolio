@@ -8,7 +8,7 @@ class BankTransactionsController < ResourcesController
     lease = Lease.find(params[:lease_id])
     amounts = params.fetch(:amounts, ActionController::Parameters.new).to_unsafe_h
     charges = lease.rent_charges.where(id: amounts.keys).index_by { |c| c.id.to_s }
-    selected = amounts.filter_map { |id, amount| [charges[id], amount] if charges[id] && amount.present? }.to_h
+    selected = amounts.filter_map { |id, amount| [ charges[id], amount ] if charges[id] && amount.present? }.to_h
 
     PaymentPairing.pair(transaction: @transaction, lease: lease, amounts: selected,
                         remember_account: params[:remember_account] == "1")
@@ -49,9 +49,9 @@ class BankTransactionsController < ResourcesController
   def columns = %i[booked_on amount counterparty_name variable_symbol status matched_lease_id]
   def field_defs
     [
-      [:booked_on, :date], [:amount, :number], [:currency, :text], [:counterparty_name, :text],
-      [:counterparty_account, :text], [:variable_symbol, :text], [:message, :text],
-      [:status, :enum], [:matched_lease_id, :collection, []]
+      [ :booked_on, :date ], [ :amount, :number ], [ :currency, :text ], [ :counterparty_name, :text ],
+      [ :counterparty_account, :text ], [ :variable_symbol, :text ], [ :message, :text ],
+      [ :status, :enum ], [ :matched_lease_id, :collection, [] ]
     ]
   end
 end

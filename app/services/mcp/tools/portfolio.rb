@@ -24,7 +24,7 @@ module Mcp
       tool "list_properties", "List properties", "Properties with type, address, purchase data and unit counts.", {} do |_args|
         {
           properties: Property.includes(:units).order(:name).map do |p|
-            { id: p.id, name: p.name, type: p.property_type, address: [p.address_line, p.postal_code, p.city].compact_blank.join(", "),
+            { id: p.id, name: p.name, type: p.property_type, address: [ p.address_line, p.postal_code, p.city ].compact_blank.join(", "),
               country: p.country, currency: p.currency, purchase_date: p.purchase_date, purchase_price: num(p.purchase_price),
               units: p.units.size, url: url("/properties/#{p.id}") }
           end
@@ -41,7 +41,7 @@ module Mcp
         valuation = property.valuation_on(today)
         {
           id: property.id, name: property.name, type: property.property_type, country: property.country, currency: property.currency,
-          address: [property.address_line, property.postal_code, property.city].compact_blank.join(", "),
+          address: [ property.address_line, property.postal_code, property.city ].compact_blank.join(", "),
           purchase_date: property.purchase_date, purchase_price: num(property.purchase_price),
           owners: property.current_owners_label, vat_recoverable: property.vat_recoverable?, notes: property.notes,
           current_value: valuation && { value: num(valuation.value), as_of: valuation.valued_on },

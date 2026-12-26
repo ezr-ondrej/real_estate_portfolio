@@ -6,8 +6,8 @@ class UtilityAdvanceChangesController < ResourcesController
   def new_defaults = params.permit(:utility_contract_id).to_h
   def field_defs
     [
-      [:utility_contract_id, :collection, UtilityContract.includes(:supplier).order(:service_type)],
-      [:effective_on, :date], [:monthly_amount, :number], [:note, :text]
+      [ :utility_contract_id, :collection, UtilityContract.includes(:supplier).order(:service_type) ],
+      [ :effective_on, :date ], [ :monthly_amount, :number ], [ :note, :text ]
     ]
   end
 

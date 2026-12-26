@@ -6,7 +6,7 @@ class McpTest < ActionDispatch::IntegrationTest
     @admin = User.create!(name: "Admin", email: "admin@example.com", password: "a-long-password", role: "admin")
     @read_record, @read = ApiToken.issue!(name: "reader", role: "read", created_by: @admin)
     @draft_record, @draft = ApiToken.issue!(name: "planner", role: "draft", created_by: @admin)
-    @supplier = Party.create!(name: "Dodavatel", kind: "company", roles: ["other"])
+    @supplier = Party.create!(name: "Dodavatel", kind: "company", roles: [ "other" ])
     @flat = Property.create!(name: "Flat", property_type: "apartment")
   end
 
@@ -27,11 +27,11 @@ class McpTest < ActionDispatch::IntegrationTest
   def call_tool(name, args = {}, token: @draft)
     result = rpc("tools/call", { name: name, arguments: args }, token: token).fetch("result")
     text = result["content"][0]["text"]
-    [(JSON.parse(text) rescue text), result["isError"]]
+    [ (JSON.parse(text) rescue text), result["isError"] ]
   end
 
   def lease(attrs = {})
-    tenant = Party.create!(name: "Tenant", roles: ["tenant"])
+    tenant = Party.create!(name: "Tenant", roles: [ "tenant" ])
     Lease.create!({ property: @flat, tenant: tenant, start_date: Date.new(2026, 1, 1), monthly_rent: 10_000,
                     service_charges: 1_000, due_day: 5 }.merge(attrs))
   end
@@ -99,8 +99,8 @@ class McpTest < ActionDispatch::IntegrationTest
   end
 
   test "batches are answered in one array" do
-    post mcp_path, params: [{ jsonrpc: "2.0", id: 1, method: "ping" }, { jsonrpc: "2.0", id: 2, method: "ping" }].to_json, headers: headers(@draft)
-    assert_equal [1, 2], JSON.parse(response.body).map { |r| r["id"] }
+    post mcp_path, params: [ { jsonrpc: "2.0", id: 1, method: "ping" }, { jsonrpc: "2.0", id: 2, method: "ping" } ].to_json, headers: headers(@draft)
+    assert_equal [ 1, 2 ], JSON.parse(response.body).map { |r| r["id"] }
   end
 
   test "a foreign browser origin is refused" do
@@ -114,7 +114,7 @@ class McpTest < ActionDispatch::IntegrationTest
     lease
     data, error = call_tool("portfolio_overview", token: @read)
     assert_not error
-    assert_equal ["Flat"], data["properties"].map { |p| p["name"] }
+    assert_equal [ "Flat" ], data["properties"].map { |p| p["name"] }
     assert_equal "CZK", data["totals_by_currency"].first["currency"]
 
     detail, = call_tool("get_property", { property_id: @flat.id }, token: @read)
@@ -143,7 +143,7 @@ class McpTest < ActionDispatch::IntegrationTest
       data, error = call_tool("calculate_settlement", { lease_id: lease.id, period_start: "2026-01-01", period_end: "2026-12-31" }, token: @read)
       assert_not error
       assert_equal 18_250.0, data["totals"]["cost"]
-      assert_equal ["all"], data["lines"].map { |l| l["service_type"] }
+      assert_equal [ "all" ], data["lines"].map { |l| l["service_type"] }
       assert_equal 1_520.0, data["lines"].first["suggested_monthly_advance"] # 18250 / 12.0 months, rounded to 10
     end
   end
@@ -184,10 +184,10 @@ class McpTest < ActionDispatch::IntegrationTest
   test "a project plan creates budget lines and chained milestones, or nothing at all" do
     plan = {
       property_id: @flat.id, name: "Bathroom", scope: "Replace bathroom", start_date: "2027-02-01", target_end_date: "2027-03-31",
-      budget_lines: [{ category: "bathroom", description: "Tiles and fittings", planned_amount: 120_000 },
-                     { category: "plumbing", planned_amount: 40_000.5 }],
-      milestones: [{ name: "Demolition", planned_start: "2027-02-01", planned_end: "2027-02-10" },
-                   { name: "Plumbing", planned_start: "2027-02-11", planned_end: "2027-02-25", depends_on: "Demolition" }]
+      budget_lines: [ { category: "bathroom", description: "Tiles and fittings", planned_amount: 120_000 },
+                     { category: "plumbing", planned_amount: 40_000.5 } ],
+      milestones: [ { name: "Demolition", planned_start: "2027-02-01", planned_end: "2027-02-10" },
+                   { name: "Plumbing", planned_start: "2027-02-11", planned_end: "2027-02-25", depends_on: "Demolition" } ]
     }
     data, error = call_tool("create_project_plan", plan)
     assert_not error, data.to_s
@@ -198,11 +198,11 @@ class McpTest < ActionDispatch::IntegrationTest
     assert_match(/Drafted by agent/, project.notes)
 
     assert_no_difference "Project.count" do
-      bad, error = call_tool("create_project_plan", plan.merge(name: "Broken", budget_lines: [{ category: "unicorns", planned_amount: 5 }]))
+      bad, error = call_tool("create_project_plan", plan.merge(name: "Broken", budget_lines: [ { category: "unicorns", planned_amount: 5 } ]))
       assert error, bad.to_s
     end
     assert_no_difference "Project.count" do
-      _, error = call_tool("create_project_plan", plan.merge(name: "Broken 2", milestones: [{ name: "B", depends_on: "Missing" }]))
+      _, error = call_tool("create_project_plan", plan.merge(name: "Broken 2", milestones: [ { name: "B", depends_on: "Missing" } ]))
       assert error
     end
 

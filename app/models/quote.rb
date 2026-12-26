@@ -16,7 +16,7 @@ class Quote < ApplicationRecord
   validates :amount, numericality: { greater_than_or_equal_to: 0 }
   validate :budget_line_in_same_project
 
-  def to_s = [contractor&.name, description.presence].compact.join(" – ")
+  def to_s = [ contractor&.name, description.presence ].compact.join(" – ")
 
   private
 

@@ -12,10 +12,10 @@ class UtilityBillsController < ResourcesController
   end
   def field_defs
     [
-      [:utility_contract_id, :collection, UtilityContract.includes(:supplier, :unit).order(:service_type)],
-      [:period_start, :date], [:period_end, :date], [:amount, :number], [:vat_rate, :number],
-      [:advances_paid, :number], [:consumption, :number], [:consumption_unit, :text],
-      [:invoice_number, :text], [:issued_on, :date], [:due_on, :date], [:settled_on, :date], [:notes, :textarea]
+      [ :utility_contract_id, :collection, UtilityContract.includes(:supplier, :unit).order(:service_type) ],
+      [ :period_start, :date ], [ :period_end, :date ], [ :amount, :number ], [ :vat_rate, :number ],
+      [ :advances_paid, :number ], [ :consumption, :number ], [ :consumption_unit, :text ],
+      [ :invoice_number, :text ], [ :issued_on, :date ], [ :due_on, :date ], [ :settled_on, :date ], [ :notes, :textarea ]
     ]
   end
 end

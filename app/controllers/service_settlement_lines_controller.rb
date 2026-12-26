@@ -11,7 +11,7 @@ class ServiceSettlementLinesController < ResourcesController
 
   def model = ServiceSettlementLine
   def columns = %i[service_type cost advances_charged advances_paid]
-  def field_defs = [[:cost, :number], [:advances_charged, :number], [:advances_paid, :number], [:note, :text]]
+  def field_defs = [ [ :cost, :number ], [ :advances_charged, :number ], [ :advances_paid, :number ], [ :note, :text ] ]
 
   def after_save_path = service_settlement_path(@record.service_settlement_id)
   def cancel_path = service_settlement_path(@record.service_settlement_id)

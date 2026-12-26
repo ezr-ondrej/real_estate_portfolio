@@ -21,7 +21,7 @@ class DriveStorage
       client_id: ENV.fetch("GOOGLE_CLIENT_ID"),
       client_secret: ENV.fetch("GOOGLE_CLIENT_SECRET"),
       refresh_token: ENV.fetch("GOOGLE_REFRESH_TOKEN"),
-      scope: ["https://www.googleapis.com/auth/drive"]
+      scope: [ "https://www.googleapis.com/auth/drive" ]
     )
     credentials.fetch_access_token!
 
@@ -32,7 +32,7 @@ class DriveStorage
   # Uploads an IO into the (auto-created) folder path and returns the Drive file id.
   def upload(io, filename:, content_type:, folder_path:)
     folder_id = ensure_folder(folder_path)
-    metadata = Google::Apis::DriveV3::File.new(name: filename, parents: [folder_id])
+    metadata = Google::Apis::DriveV3::File.new(name: filename, parents: [ folder_id ])
     @drive.create_file(metadata, upload_source: io, content_type: content_type, fields: "id").id
   end
 
@@ -91,7 +91,7 @@ class DriveStorage
       break if current == root_id
 
       meta = metadata(current)
-      trail.unshift([meta.id, meta.name])
+      trail.unshift([ meta.id, meta.name ])
       current = meta.parents&.first
       break unless current
     end
@@ -119,7 +119,7 @@ class DriveStorage
     existing = @drive.list_files(q: query, fields: "files(id)", page_size: 1).files&.first
     return existing.id if existing
 
-    folder = Google::Apis::DriveV3::File.new(name: name, mime_type: FOLDER_MIME, parents: [parent_id])
+    folder = Google::Apis::DriveV3::File.new(name: name, mime_type: FOLDER_MIME, parents: [ parent_id ])
     @drive.create_file(folder, fields: "id").id
   end
 end

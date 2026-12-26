@@ -16,7 +16,7 @@ class UtilityArrangement < ApplicationRecord
   validate :unit_belongs_to_property
 
   def label = I18n.t("enums.utility_contract.service_type.#{service_type}", default: service_type.to_s.humanize)
-  def to_s = [label, I18n.t("enums.utility_arrangement.handled_by.#{handled_by}"), unit&.name].compact.join(" – ")
+  def to_s = [ label, I18n.t("enums.utility_arrangement.handled_by.#{handled_by}"), unit&.name ].compact.join(" – ")
 
   private
 

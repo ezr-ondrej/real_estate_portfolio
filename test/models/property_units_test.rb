@@ -21,18 +21,18 @@ class PropertyUnitsTest < ActiveSupport::TestCase
 
   test "records for a flat pick up its unit automatically" do
     flat = Property.create!(name: "Flat 2", property_type: "apartment")
-    tenant = Party.create!(name: "Jan Novák", roles: ["tenant"])
+    tenant = Party.create!(name: "Jan Novák", roles: [ "tenant" ])
     lease = Lease.create!(property: flat, tenant: tenant, start_date: Date.new(2026, 1, 1), monthly_rent: 10_000)
     income = Income.create!(property: flat, category: "other", received_on: Date.new(2026, 1, 5), amount: 100)
     expense = Expense.create!(property: flat, category: "repairs", incurred_on: Date.new(2026, 1, 5), amount: 100)
     project = Project.create!(property: flat, name: "Reno")
-    assert_equal [flat.single_unit] * 4, [lease.unit, income.unit, expense.unit, project.unit]
+    assert_equal [ flat.single_unit ] * 4, [ lease.unit, income.unit, expense.unit, project.unit ]
   end
 
   test "houses keep unit optional and an explicit unit is never overwritten" do
     house = Property.create!(name: "House 3", property_type: "house")
     a = Unit.create!(property: house, name: "A")
-    tenant = Party.create!(name: "Eva", roles: ["tenant"])
+    tenant = Party.create!(name: "Eva", roles: [ "tenant" ])
     without_unit = Lease.create!(property: house, tenant: tenant, start_date: Date.new(2026, 1, 1), monthly_rent: 5_000)
     with_unit = Lease.create!(property: house, unit: a, tenant: tenant, start_date: Date.new(2026, 1, 1), monthly_rent: 5_000)
     assert_nil without_unit.unit
@@ -45,7 +45,7 @@ class PropertyUnitsTest < ActiveSupport::TestCase
     assert_equal 0, Unit.where(property_id: free.id).count
 
     rented = Property.create!(name: "Rented flat", property_type: "apartment")
-    tenant = Party.create!(name: "Eva", roles: ["tenant"])
+    tenant = Party.create!(name: "Eva", roles: [ "tenant" ])
     Lease.create!(property: rented, tenant: tenant, start_date: Date.new(2026, 1, 1), monthly_rent: 5_000)
     assert_not rented.destroy
     assert_equal 1, Unit.where(property_id: rented.id).count

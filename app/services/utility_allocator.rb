@@ -18,9 +18,9 @@ class UtilityAllocator
   def initialize(contract)
     @contract = contract
     @bills = contract.bills.includes(:consumptions).to_a
-    @units = contract.unit ? [contract.unit] : contract.property.units.to_a
+    @units = contract.unit ? [ contract.unit ] : contract.property.units.to_a
     @leases = contract.property.leases.to_a
-    @shares = contract.shares.to_h { |share| [share.unit_id, share.share_percent] }
+    @shares = contract.shares.to_h { |share| [ share.unit_id, share.share_percent ] }
   end
 
   def allocate(from, to)
@@ -79,7 +79,7 @@ class UtilityAllocator
       case @contract.allocation_method
       when "area" then weigh { |unit| (unit.area_m2 || 0).to_d }
       when "persons" then weigh { |unit| (lease_for(unit, day)&.occupants || 0).to_d }
-      when "fixed_percent" then [@units.to_h { |unit| [unit, (@shares[unit.id] || 0).to_d] }, BigDecimal(100)]
+      when "fixed_percent" then [ @units.to_h { |unit| [ unit, (@shares[unit.id] || 0).to_d ] }, BigDecimal(100) ]
       when "meter" then meter_weights(bill)
       else weigh { BigDecimal(1) }
       end
@@ -90,12 +90,12 @@ class UtilityAllocator
   end
 
   def weigh
-    weights = @units.to_h { |unit| [unit, yield(unit)] }
-    [weights, weights.values.sum]
+    weights = @units.to_h { |unit| [ unit, yield(unit) ] }
+    [ weights, weights.values.sum ]
   end
 
   def meter_weights(bill)
-    readings = bill ? bill.consumptions.to_h { |reading| [reading.unit_id, reading.quantity] } : {}
+    readings = bill ? bill.consumptions.to_h { |reading| [ reading.unit_id, reading.quantity ] } : {}
     return weigh { BigDecimal(1) } if readings.empty?
 
     weigh { |unit| (readings[unit.id] || 0).to_d }

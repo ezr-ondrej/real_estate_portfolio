@@ -44,7 +44,7 @@ class Lease < ApplicationRecord
 
   # Existing advances plus a few empty rows (pre-set to the lease start) for the edit form.
   def advance_rows
-    existing = advances.sort_by { |a| [a.effective_on || Date.new(1900), a.service_type.to_s] }
+    existing = advances.sort_by { |a| [ a.effective_on || Date.new(1900), a.service_type.to_s ] }
     blanks = Array.new(BLANK_ADVANCE_ROWS) { advances.build(effective_on: start_date&.beginning_of_month) }
     existing.reject(&:new_record?) + advances.select(&:new_record?).reject { |a| blanks.include?(a) } + blanks
   end

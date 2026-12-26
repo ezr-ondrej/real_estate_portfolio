@@ -22,7 +22,7 @@ class ApiToken < ApplicationRecord
     plain = PREFIX + SecureRandom.urlsafe_base64(32)
     record = create!(name: name, role: role, created_by: created_by, expires_on: expires_on,
                      token_digest: digest(plain), token_prefix: plain.first(PREFIX.size + 6))
-    [record, plain]
+    [ record, plain ]
   end
 
   def self.digest(plain) = Digest::SHA256.hexdigest(plain.to_s)

@@ -1,5 +1,5 @@
 class FinanceController < ApplicationController
-  PRELOADS = [:roi_assumption, :loans, { ownerships: :owner, utility_contracts: %i[supplier unit bills advance_changes] }].freeze
+  PRELOADS = [ :roi_assumption, :loans, { ownerships: :owner, utility_contracts: %i[supplier unit bills advance_changes] } ].freeze
 
   before_action { RentChargeGenerator.sync_all }
 

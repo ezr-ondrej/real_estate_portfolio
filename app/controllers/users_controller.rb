@@ -12,7 +12,7 @@ class UsersController < ResourcesController
   def model = User
   def columns = %i[name email role locale]
   def field_defs
-    [[:name, :text], [:email, :email], [:role, :enum], [:locale, :enum], [:password, :password]]
+    [ [ :name, :text ], [ :email, :email ], [ :role, :enum ], [ :locale, :enum ], [ :password, :password ] ]
   end
 
   def record_params

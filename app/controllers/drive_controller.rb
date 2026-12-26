@@ -71,7 +71,7 @@ class DriveController < ApplicationController
       UtilityContract => UtilityContract.includes(:supplier, :property).order(:service_type),
       Owner => Owner.order(:name), Party => Party.order(:name)
     }.map do |model, records|
-      [model.model_name.human, records.map { |r| [r.to_s, "#{model.name}:#{r.id}"] }]
+      [ model.model_name.human, records.map { |r| [ r.to_s, "#{model.name}:#{r.id}" ] } ]
     end.reject { |_, options| options.empty? }
   end
 end

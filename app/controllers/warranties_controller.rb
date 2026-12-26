@@ -7,8 +7,8 @@ class WarrantiesController < ResourcesController
   def new_defaults = params.permit(:project_id).to_h
   def field_defs
     [
-      [:project_id, :collection, Project.order(:name)], [:item, :text],
-      [:contractor_id, :collection, Party.order(:name)], [:expires_on, :date], [:notes, :textarea]
+      [ :project_id, :collection, Project.order(:name) ], [ :item, :text ],
+      [ :contractor_id, :collection, Party.order(:name) ], [ :expires_on, :date ], [ :notes, :textarea ]
     ]
   end
 
