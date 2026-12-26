@@ -65,6 +65,19 @@ sudo -u rails-app git clone git@github-estate:YOUR_USER/YOUR_REPO.git /srv/estat
 
 (`/srv/estate-portfolio` must be empty for the clone; the folder was created above.)
 
+### Socket directory
+
+`/var/run` is in memory and is emptied at every reboot, and `rails-app` cannot create folders there, so let systemd create it at boot.
+Use the group nginx runs as (`www-data` on Debian) so nginx can reach the socket:
+
+```bash
+echo 'd /run/real_estate 0750 rails-app www-data -' > /etc/tmpfiles.d/real-estate.conf
+systemd-tmpfiles --create /etc/tmpfiles.d/real-estate.conf
+```
+
+In `config/puma.rb` the bind can carry the permissions: `bind "unix:///var/run/real_estate/puma.sock?umask=0007"`
+(owner and group may connect, nobody else).
+
 ## 2. Database
 
 ```bash
@@ -156,5 +169,5 @@ or read it with `sudo journalctl _UID=$(id -u rails-app) -e`.
 ## Notes
 
 - Time zone is Europe/Prague in the app; the server clock can stay UTC.
-- Only nginx (80/443) and SSH are reachable from outside; Puma listens on `127.0.0.1:3000` only; PostgreSQL is not exposed.
+- Only nginx (80/443) and SSH are reachable from outside; Puma listens on a unix socket only; PostgreSQL is not exposed.
 - `deploy/Caddyfile` is an unused alternative (Caddy instead of nginx), as are the Kamal/Docker files from the Rails skeleton.
