@@ -18,3 +18,6 @@
 /node_modules
 .byebug_history
 /vendor/bundle
+
+# Bundler settings written on the server by deploy/release.sh
+/.bundle

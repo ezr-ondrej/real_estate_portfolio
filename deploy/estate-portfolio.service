@@ -1,23 +1,2 @@
-[Unit]
-Description=Real estate portfolio (Rails/Puma)
-After=network.target postgresql.service
-Requires=postgresql.service
-
-[Service]
-Type=simple
-User=deploy
-Group=deploy
-WorkingDirectory=/opt/estate-portfolio
-EnvironmentFile=/etc/estate-portfolio.env
-# A login shell loads rbenv/mise so the right Ruby is used.
-ExecStart=/bin/bash -lc 'exec bundle exec puma -C config/puma.rb'
-Restart=always
-RestartSec=3
-TimeoutStopSec=30
-# Hardening
-NoNewPrivileges=true
-PrivateTmp=true
-ProtectSystem=full
-
-[Install]
-WantedBy=multi-user.target
+# Not used any more: the service is declared in mise.toml ([bootstrap.linux.systemd.units.estate-portfolio]).
+# Delete this file.

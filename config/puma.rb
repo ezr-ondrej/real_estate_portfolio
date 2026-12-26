@@ -30,7 +30,8 @@ threads threads_count, threads_count
 
 # Specifies the `port` that Puma will listen on to receive requests; default is 3000.
 # BIND_ADDRESS=127.0.0.1 in production: only the reverse proxy (nginx) talks to Puma.
-bind "tcp://#{ENV.fetch("BIND_ADDRESS", "0.0.0.0")}:#{ENV.fetch("PORT", 3000)}"
+# bind "tcp://#{ENV.fetch("BIND_ADDRESS", "0.0.0.0")}:#{ENV.fetch("PORT", 3000)}"
+bind "unix:///var/run/real_estate/puma.sock"
 
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
