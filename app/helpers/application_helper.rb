@@ -12,6 +12,12 @@ module ApplicationHelper
     model::ENUMS.fetch(attr.to_sym).map { |value| [ enum_label(model, attr, value), value ] }
   end
 
+  # Only real belongs_to foreign keys show the linked record; plain columns such as tax_id are shown as text.
+  def association_key?(record, attr)
+    name = attr.to_s
+    name.end_with?("_id") && record.class.reflect_on_association(name.delete_suffix("_id")).present?
+  end
+
   def enum_attribute?(record, attr)
     record.class.const_defined?(:ENUMS) && record.class::ENUMS.key?(attr.to_sym)
   end
@@ -22,7 +28,7 @@ module ApplicationHelper
     return t("common.none") if value.nil? || value == "" || value == []
     return t(value ? "common.bool_true" : "common.bool_false") if [ true, false ].include?(value)
 
-    if attr.to_s.end_with?("_id")
+    if association_key?(record, attr)
       record.public_send(attr.to_s.delete_suffix("_id")).to_s
     elsif enum_attribute?(record, attr)
       Array(value).map { |v| enum_label(record.class, attr, v) }.to_sentence
