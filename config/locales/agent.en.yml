@@ -4,6 +4,9 @@ en:
     api_tokens: "AI agents"
   dashboard:
     reminders: "Reminders due"
+  pages:
+    privacy_title: "Privacy Policy"
+    terms_title: "Terms of Service"
   reminders:
     done: "Done"
   agent:

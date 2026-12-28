@@ -1,0 +1,42 @@
+<div class="card legal">
+  <%= render "pages/header" %>
+  <h1>Terms of Service</h1>
+  <p class="muted">Last updated: 27 December 2026</p>
+
+  <h2>1. About the service</h2>
+  <p><strong>Estate Portfolio</strong> is a private application for managing a real estate portfolio. It is operated by its owner for the owner's
+  own use and for people the owner explicitly invites (for example a property manager or an accountant). It is not a public service, and
+  there is no self-registration.</p>
+
+  <h2>2. Accounts and access</h2>
+  <p>Access requires an account created by the owner. You must keep your password confidential, use the app only for the purpose it was
+  granted for, and tell the owner if you suspect unauthorised access. The owner may change or remove access at any time.</p>
+
+  <h2>3. Acceptable use</h2>
+  <p>Do not attempt to break into the system, overload it, access data you are not entitled to, or upload unlawful or harmful content.
+  Enter only data you are allowed to process, and keep it accurate.</p>
+
+  <h2>4. Your data and documents</h2>
+  <p>Data and documents remain the property of the owner or of the persons they belong to. The app processes them as described in the
+  <%= link_to "Privacy Policy", privacy_path %>.</p>
+
+  <h2>5. Calculations are aids, not advice</h2>
+  <p>Figures such as yields, cashflow, utility settlements, loan balances and projections are calculated from the data entered and from stated
+  assumptions. They are estimates, may contain errors, and are not legal, tax, accounting or financial advice. Check important figures,
+  especially before issuing a settlement to a tenant, before filing taxes or before making decisions about money.</p>
+
+  <h2>6. Availability</h2>
+  <p>The service is provided as is and as available, without a promise of uninterrupted operation. Maintenance, updates or faults may make
+  it temporarily unavailable. Keep your own copies of anything critical.</p>
+
+  <h2>7. Liability</h2>
+  <p>To the extent permitted by law, the operator is not liable for losses resulting from the use of, or inability to use, the app, or from
+  errors in calculations or data. Nothing here limits liability that cannot be limited by law.</p>
+
+  <h2>8. Changes and termination</h2>
+  <p>These terms may be updated; continued use means you accept the current version. Access may be ended at any time.</p>
+
+  <h2>9. Governing law and contact</h2>
+  <p>These terms are governed by the law of the Czech Republic. Contact:
+  <% if contact_email %><a href="mailto:<%= contact_email %>"><%= contact_email %></a><% else %>the owner of the application<% end %>.</p>
+</div>

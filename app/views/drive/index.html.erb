@@ -1,9 +1,17 @@
 <div class="page-head"><h1><%= t("nav.drive") %></h1></div>
 <p class="muted"><%= t("drive.hint") %></p>
 
+<% attach_param = @attach ? "#{@attach.class.name}:#{@attach.id}" : nil %>
+<% if @attach %>
+  <div class="flash notice">
+    <%= t("drive.attaching_to", record: @attach.to_s) %>
+    <%= link_to t("actions.cancel"), polymorphic_path(@attach.is_a?(Unit) ? @attach.property : @attach), class: "btn" %>
+  </div>
+<% end %>
+
 <p class="crumbs">
-  <%= link_to t("drive.root"), drive_path %>
-  <% @breadcrumb.each do |id, name| %> / <%= link_to name, drive_path(folder: id) %><% end %>
+  <%= link_to t("drive.root"), drive_path(attach: attach_param) %>
+  <% @breadcrumb.each do |id, name| %> / <%= link_to name, drive_path(folder: id, attach: attach_param) %><% end %>
 </p>
 
 <% if @entries.empty? %>
@@ -17,7 +25,7 @@
       <% @entries.each do |entry| %>
         <tr>
           <% if DriveStorage.folder?(entry.mime_type) %>
-            <td><%= link_to "▸ #{entry.name}", drive_path(folder: entry.id) %></td>
+            <td><%= link_to "▸ #{entry.name}", drive_path(folder: entry.id, attach: attach_param) %></td>
             <td></td><td></td><td></td>
           <% else %>
             <td><%= entry.name %></td>
@@ -32,13 +40,17 @@
             </td>
             <td>
               <details>
-                <summary><%= t("drive.link") %></summary>
+                <summary><%= @attach ? t("drive.attach") : t("drive.link") %></summary>
                 <%= form_with url: drive_link_path, class: "upload stacked" do |f| %>
                   <%= f.hidden_field :file_id, value: entry.id %>
                   <%= f.text_field :title, value: entry.name, placeholder: Document.human_attribute_name(:title), required: true %>
                   <%= f.select :doc_type, enum_options(Document, :doc_type) %>
-                  <%= f.select :target, grouped_options_for_select(@targets), { include_blank: t("drive.choose_target") }, required: true %>
-                  <%= f.submit t("drive.link"), class: "btn primary" %>
+                  <% if @attach %>
+                    <%= f.hidden_field :target, value: attach_param %>
+                  <% else %>
+                    <%= f.select :target, grouped_options_for_select(@targets), { include_blank: t("drive.choose_target") }, required: true %>
+                  <% end %>
+                  <%= f.submit(@attach ? t("drive.attach") : t("drive.link"), class: "btn primary") %>
                 <% end %>
               </details>
             </td>

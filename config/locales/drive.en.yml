@@ -2,6 +2,9 @@ en:
   nav:
     drive: "Google Drive"
   drive:
+    attach_from_drive: "Attach from Drive"
+    attach: "Attach"
+    attaching_to: "Attaching a file to: %{record}. Open folders to find it, then choose Attach."
     hint: "Files in the Drive folder you connected. Open a folder, then link a file to a property, project, invoice or other record. Linking never moves, changes or deletes the file in Drive."
     root: "Drive root"
     name: "Name"

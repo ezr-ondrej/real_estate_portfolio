@@ -4,6 +4,9 @@ cs:
     api_tokens: "AI asistenti"
   dashboard:
     reminders: "Připomínky k vyřízení"
+  pages:
+    privacy_title: "Zásady ochrany osobních údajů"
+    terms_title: "Podmínky používání"
   reminders:
     done: "Hotovo"
   agent:

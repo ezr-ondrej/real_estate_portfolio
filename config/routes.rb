@@ -1,6 +1,9 @@
 Rails.application.routes.draw do
   root "dashboard#index"
 
+  get "privacy", to: "pages#privacy", as: :privacy
+  get "terms", to: "pages#terms", as: :terms
+
   resource :session, only: %i[new create destroy]
   get "login", to: "sessions#new"
   resource :locale, only: :update

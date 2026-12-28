@@ -1,0 +1,41 @@
+<div class="card legal">
+  <%= render "pages/header" %>
+  <h1>Podmínky používání</h1>
+  <p class="muted">Poslední aktualizace: 27. prosince 2026</p>
+
+  <h2>1. O službě</h2>
+  <p><strong>Estate Portfolio</strong> je soukromá aplikace pro správu realitního portfolia. Provozuje ji její vlastník pro vlastní potřebu a pro osoby,
+  které výslovně pozve (například správce nemovitostí nebo účetní). Nejde o veřejnou službu a není možná samostatná registrace.</p>
+
+  <h2>2. Účty a přístup</h2>
+  <p>Přístup vyžaduje účet vytvořený vlastníkem. Heslo uchovávejte v tajnosti, aplikaci používejte jen k účelu, pro který vám byl přístup
+  udělen, a pokud máte podezření na neoprávněný přístup, informujte vlastníka. Vlastník může přístup kdykoli změnit nebo zrušit.</p>
+
+  <h2>3. Přijatelné použití</h2>
+  <p>Nepokoušejte se narušit zabezpečení systému, přetěžovat jej, přistupovat k datům, na která nemáte nárok, ani nahrávat protiprávní či škodlivý obsah.
+  Zadávejte jen údaje, které smíte zpracovávat, a udržujte je přesné.</p>
+
+  <h2>4. Vaše data a dokumenty</h2>
+  <p>Data a dokumenty zůstávají majetkem vlastníka nebo osob, kterých se týkají. Aplikace je zpracovává způsobem popsaným v
+  <%= link_to "Zásadách ochrany osobních údajů", privacy_path %>.</p>
+
+  <h2>5. Výpočty jsou pomůcka, ne poradenství</h2>
+  <p>Údaje jako výnosy, cashflow, vyúčtování služeb, zůstatky úvěrů a projekce se počítají ze zadaných dat a uvedených předpokladů. Jde o odhady,
+  mohou obsahovat chyby a nejsou právním, daňovým, účetním ani finančním poradenstvím. Důležité částky si ověřte, zejména před vystavením
+  vyúčtování nájemníkovi, před podáním daní nebo před finančním rozhodnutím.</p>
+
+  <h2>6. Dostupnost</h2>
+  <p>Služba je poskytována tak, jak je, bez záruky nepřetržitého provozu. Údržba, aktualizace nebo porucha mohou způsobit dočasnou nedostupnost.
+  Důležité věci si uchovávejte i ve vlastních kopiích.</p>
+
+  <h2>7. Odpovědnost</h2>
+  <p>V rozsahu povoleném právními předpisy provozovatel neodpovídá za ztráty vzniklé používáním nebo nemožností používat aplikaci ani za chyby ve
+  výpočtech či datech. Nic zde neomezuje odpovědnost, kterou nelze zákonem omezit.</p>
+
+  <h2>8. Změny a ukončení</h2>
+  <p>Tyto podmínky mohou být aktualizovány; dalším používáním přijímáte aktuální verzi. Přístup lze kdykoli ukončit.</p>
+
+  <h2>9. Rozhodné právo a kontakt</h2>
+  <p>Tyto podmínky se řídí právem České republiky. Kontakt:
+  <% if contact_email %><a href="mailto:<%= contact_email %>"><%= contact_email %></a><% else %>vlastník aplikace<% end %>.</p>
+</div>

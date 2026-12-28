@@ -45,5 +45,17 @@
       <%= f.file_field :file, required: true %>
       <%= f.submit t("actions.upload"), class: "btn primary" %>
     <% end %>
+
+    <% if DriveStorage.configured? %>
+      <%# Attach a file that is already in Google Drive: opens the Drive browser pre-set to this record. %>
+      <%= form_with url: drive_path, method: :get, class: "upload" do |f| %>
+        <% if targets.size > 1 %>
+          <%= select_tag :attach, options_for_select(targets.map { |tg| [tg == documentable ? tg.to_s : "#{tg.class.model_name.human}: #{tg.name}", "#{tg.class.name}:#{tg.id}"] }) %>
+        <% else %>
+          <%= hidden_field_tag :attach, "#{documentable.class.name}:#{documentable.id}" %>
+        <% end %>
+        <%= f.submit t("drive.attach_from_drive"), class: "btn", name: nil %>
+      <% end %>
+    <% end %>
   <% end %>
 </section>

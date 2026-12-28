@@ -2,6 +2,9 @@ cs:
   nav:
     drive: "Google Disk"
   drive:
+    attach_from_drive: "Připojit z Disku"
+    attach: "Připojit"
+    attaching_to: "Připojujete soubor k: %{record}. Otevřete složky, najděte soubor a zvolte Připojit."
     hint: "Soubory ve složce na Google Disku, kterou jste připojili. Otevřete složku a propojte soubor s nemovitostí, projektem, fakturou nebo jiným záznamem. Propojení soubor na Disku nepřesouvá, nemění ani nemaže."
     root: "Kořen disku"
     name: "Název"

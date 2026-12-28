@@ -1,0 +1,53 @@
+<div class="card legal">
+  <%= render "pages/header" %>
+  <h1>Zásady ochrany osobních údajů</h1>
+  <p class="muted">Poslední aktualizace: 27. prosince 2026</p>
+
+  <p><strong>Estate Portfolio</strong> je soukromá aplikace pro správu realitního portfolia jednoho vlastníka (nemovitosti, nájemní smlouvy, nájem,
+  služby, úvěry a stavební projekty). Není určena veřejnosti. Přístup mají pouze vlastník a osoby, které vlastník pozve, například správce
+  nemovitostí nebo účetní.</p>
+
+  <h2>Jaká data aplikace ukládá</h2>
+  <ul>
+    <li><strong>Údaje o účtu:</strong> jméno, e-mail, role, jazyk a heslo uložené pouze jako zahashovaný otisk.</li>
+    <li><strong>Data zadaná uživateli:</strong> nemovitosti, nájemníci a dodavatelé (jména, kontakty, IČO/DIČ), podmínky nájmů, záznamy o nájemném
+      a službách, importované bankovní transakce, úvěry a stavební projekty.</li>
+    <li><strong>Dokumenty:</strong> soubory nahrané uživateli, uložené na Google Disku vlastníka (viz níže).</li>
+    <li><strong>Technické údaje:</strong> logy serveru (IP adresa, požadavky, chyby) a historie změn (auditní log) o tom, kdo který záznam změnil.</li>
+  </ul>
+
+  <h2>Data z Google účtu</h2>
+  <p>Aplikace se přes OAuth připojuje k <strong>jednomu účtu Google, který vlastní provozovatel aplikace</strong>. Žádá o přístup ke Google Disku
+  (oprávnění <code>https://www.googleapis.com/auth/drive</code>) výhradně k těmto účelům:</p>
+  <ul>
+    <li>ukládání dokumentů nahraných v aplikaci do složky na Disku vlastníka;</li>
+    <li>zobrazení a stažení těchto dokumentů přihlášeným uživatelům aplikace;</li>
+    <li>procházení existujících souborů ve zvolené složce a jejich propojení se záznamy.</li>
+  </ul>
+  <p>Aplikace nemění ani nemaže soubory na Disku, které sama nevytvořila. Obsah Disku se nepoužívá pro reklamu, analytiku, profilování ani trénování
+  modelů umělé inteligence, neprodává se a nesdílí se s nikým kromě přihlášených uživatelů této aplikace.</p>
+  <p>Používání a předávání informací získaných z rozhraní Google API aplikací splňuje
+  <a href="https://developers.google.com/terms/api-services-user-data-policy">Zásady Google API Services pro uživatelská data</a>, včetně požadavků na omezené použití (Limited Use).</p>
+
+  <h2>Jak se data používají a sdílejí</h2>
+  <p>Data se používají pouze k provozu aplikace pro jejího vlastníka. Neprodávají se a nesdílejí se s třetími stranami, kromě poskytovatelů nezbytných
+  pro provoz: hostingový server a Google Disk pro dokumenty. Jinak se data nepředávají, pokud to nevyžaduje zákon.</p>
+
+  <h2>Kde a jak dlouho se data uchovávají</h2>
+  <p>Databáze běží na serveru vlastníka. Zálohy se uchovávají omezenou dobu. Dokumenty zůstávají na Google Disku vlastníka. Data se uchovávají po dobu,
+  kterou vyžaduje správa nemovitostí a zákonné povinnosti (například daňové a účetní), a vlastník je na žádost může smazat.</p>
+
+  <h2>Zabezpečení</h2>
+  <p>Spojení je šifrované (HTTPS), hesla jsou hashována, přístup se řídí rolí uživatele a přístupové údaje ke Google jsou uloženy pouze na serveru.
+  Přístup připojených AI asistentů, pokud jej vlastník povolí, používá odvolatelné tokeny a zapisuje se do auditního logu.</p>
+
+  <h2>Vaše práva</h2>
+  <p>Pokud jsou v aplikaci uloženy osobní údaje o vás (například jako o nájemníkovi nebo dodavateli), můžete u vlastníka požádat o přístup, opravu
+  nebo výmaz. Kontakt:
+  <% if contact_email %><a href="mailto:<%= contact_email %>"><%= contact_email %></a><% else %>vlastník aplikace<% end %>.
+  Přístup aplikace ke svému účtu Google můžete kdykoli zrušit na
+  <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>
+
+  <h2>Změny</h2>
+  <p>Tyto zásady mohou být aktualizovány; datum nahoře uvádí poslední verzi.</p>
+</div>

@@ -1,5 +1,5 @@
 <div class="login card">
-  <h1><%= t("app.name") %></h1>
+  <%= image_tag "logo.svg", alt: t("app.name"), class: "login-logo" %>
   <p class="muted">
     <%= link_to "English", new_session_path(locale: "en") %> ·
     <%= link_to "Čeština", new_session_path(locale: "cs") %>
@@ -16,3 +16,4 @@
     <%= f.submit t("actions.sign_in"), class: "btn primary" %>
   <% end %>
 </div>
+<p class="legal-links"><%= link_to t("pages.privacy_title"), privacy_path %> · <%= link_to t("pages.terms_title"), terms_path %></p>

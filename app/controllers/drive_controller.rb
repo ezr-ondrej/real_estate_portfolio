@@ -12,8 +12,9 @@ class DriveController < ApplicationController
 
   def index
     @drive = DriveStorage.new
+    @attach = attach_target
     folder = params[:folder].presence
-    return redirect_to(drive_path, alert: t("drive.invalid_folder")) if folder && !(folder.match?(ID_FORMAT) && @drive.within_root?(folder))
+    return redirect_to(drive_path(attach: params[:attach].presence), alert: t("drive.invalid_folder")) if folder && !(folder.match?(ID_FORMAT) && @drive.within_root?(folder))
 
     @folder_id = folder || @drive.root_id
     @breadcrumb = folder ? @drive.breadcrumb(folder) : []
@@ -50,6 +51,14 @@ class DriveController < ApplicationController
   end
 
   private
+
+  # The record a file is being attached to ("Property:3"), when the browser was opened from a record's documents.
+  def attach_target
+    type, id = params[:attach].to_s.split(":")
+    return nil unless Document::DOCUMENTABLE_TYPES.include?(type) && id.to_s.match?(/\A\d+\z/)
+
+    type.constantize.find_by(id: id)
+  end
 
   def require_drive
     redirect_to root_path, alert: t("drive.not_configured") unless DriveStorage.configured?

@@ -31,8 +31,10 @@ bin/rails assets:precompile
 
 mise bootstrap linux systemd-units apply --yes # writes the unit from mise.toml, reloads systemd, restarts the app
 
+systemctl --user restart dev.mise.estate-portfolio.service
+
 # Health check through Puma's unix socket (same path as `bind` in config/puma.rb); waits up to 30 s for boot.
-SOCKET="${PUMA_SOCKET:-/var/run/real_estate/puma.sock}"
+SOCKET="${PUMA_SOCKET:-/var/run/estate-portfolio/puma.sock}"
 for _ in $(seq 1 30); do
   if curl -fsS -o /dev/null --unix-socket "$SOCKET" http://localhost/up -H "X-Forwarded-Proto: https"; then
     echo "Release OK: app is up."
