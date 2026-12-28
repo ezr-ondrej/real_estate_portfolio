@@ -230,4 +230,30 @@ class McpTest < ActionDispatch::IntegrationTest
     delete api_token_path(ApiToken.find_by(name: "Laptop"))
     assert ApiToken.find_by(name: "Laptop").revoked?
   end
+
+  test "draft token creates SVJ contracts and bills idempotently" do
+    args = { property_id: @flat.id, supplier_name: "SVJ Pod Strojirnami", service_type: "building_fund",
+             start_date: "2024-01-01", monthly_advance: 1200,
+             advance_changes: [ { effective_on: "2025-01-01", monthly_amount: 1500 } ] }
+    data, error = call_tool("create_utility_contract", args)
+    assert_not error, data
+    assert data["created"]
+    assert_equal "SVJ Pod Strojirnami", data["contract"]["supplier"]
+    id = data["contract"]["id"]
+
+    again, = call_tool("create_utility_contract", args)
+    assert_not again["created"]
+    assert_equal 1, UtilityContract.count
+
+    bill, error = call_tool("create_utility_bill", { contract_id: id, period_start: "2024-01-01", period_end: "2024-12-31", amount: 14000 })
+    assert_not error, bill
+    assert_equal 14_400.0, bill["bill"]["advances_paid"]
+
+    dup, = call_tool("create_utility_bill", { contract_id: id, period_start: "2024-01-01", period_end: "2024-12-31", amount: 14000 })
+    assert_not dup["created"]
+    overlap, error = call_tool("create_utility_bill", { contract_id: id, period_start: "2024-06-01", period_end: "2025-05-31", amount: 1 })
+    assert error
+    _, error = call_tool("create_utility_contract", args, token: @read)
+    assert error
+  end
 end

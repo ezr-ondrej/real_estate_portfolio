@@ -119,7 +119,8 @@ Tools: `attention_list` (overdue rent, leases ending, rent indexation, loan fixa
 warranties, late milestones, unpaid invoices, unmatched bank payments, due reminders), `portfolio_overview`, `list_properties`, `get_property`,
 `property_finance`, `list_leases`, `get_lease`, `rent_status`, `list_bank_transactions`, `utility_coverage`, `list_utility_contracts`, `utility_costs`,
 `calculate_settlement` (preview, saves nothing), `list_settlements`, `list_projects`, `get_project`, `list_reminders`; with a draft token also
-`create_reminder`, `complete_reminder`, `create_settlement_draft`, `create_project_plan`. Prompts: monthly review, yearly utility settlement, renovation plan.
+`create_reminder`, `complete_reminder`, `create_settlement_draft`, `create_project_plan`, `create_utility_contract`, `create_utility_bill`
+(create-only and idempotent: they never edit or delete existing records; new contracts and bills carry the token name in the audit log). Prompts: monthly review, yearly utility settlement, renovation plan.
 Reminders are a new list (nav *Reminders*); due ones show on the dashboard. Run `bin/rails db:migrate`.
 
 Safety notes: text from your data (notes, bank messages) reaches the agent, so keep draft tokens for agents you trust and review what they create;

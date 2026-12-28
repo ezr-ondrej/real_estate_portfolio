@@ -90,6 +90,16 @@ module Mcp
       }
     end
 
+    def bill_json(bill)
+      {
+        id: bill.id, contract_id: bill.utility_contract_id, service_type: bill.utility_contract.service_type,
+        period_start: bill.period_start, period_end: bill.period_end, amount: num(bill.amount),
+        advances_paid: num(bill.advances_paid), balance: num(bill.balance), vat_rate: num(bill.vat_rate),
+        invoice_number: bill.invoice_number, issued_on: bill.issued_on, due_on: bill.due_on, settled_on: bill.settled_on,
+        url: url("/utility_bills/#{bill.id}")
+      }
+    end
+
     def settlement_json(settlement)
       {
         id: settlement.id, lease_id: settlement.lease_id, tenant: settlement.lease.tenant.name,
